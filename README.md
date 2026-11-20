@@ -71,7 +71,7 @@ O **SIGAA Utils** foi criado justamente para isso: **melhorar e personalizar a e
 
 - **Dados Institucionais mais organizados** — visual mais limpo para os dados institucionais.
 
-- **Home em largura total** — a tabela de matérias e os blocos abaixo ocupam a largura toda da página, sem o vão embaixo de Dados Institucionais.
+- **Home em largura total** — a tabela de matérias e os blocos abaixo ocupam a largura toda da página, sem o vão embaixo de Dados Institucionais; o horário e as "Últimas Atualizações" continuam na coluna da esquerda.
 
 - **Notícias ocultas quando não há notícias** — o bloco de notícias some quando está vazio.
 

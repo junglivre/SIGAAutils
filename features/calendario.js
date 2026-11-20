@@ -85,7 +85,7 @@
       const css = document.createElement('style');
       css.id = 'av-cal-css';
       css.textContent = `
-        #avaliacao-portal .av-cal{--ink:#182338;margin:10px 0 14px;font-family:'Archivo','Segoe UI',system-ui,sans-serif;color:var(--ink);cursor:default}
+        #avaliacao-portal .av-cal{--ink:#182338;max-width:720px;margin:10px auto 14px;font-family:'Archivo','Segoe UI',system-ui,sans-serif;color:var(--ink);cursor:default}
         .av-cal *{box-sizing:border-box}
         .av-cal .av-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--ink);padding-bottom:10px;margin-bottom:12px}
         .av-cal .av-titulo{font-size:26px;font-weight:800;letter-spacing:-.5px;text-transform:capitalize;line-height:1}

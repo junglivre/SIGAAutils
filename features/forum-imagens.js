@@ -95,7 +95,7 @@
     style.id = 'sigaa-forum-css';
     style.textContent = [
       '.sigaa-forum-img { display: block; max-width: 100%; height: auto; margin: 8px 0; cursor: pointer; }',
-      '.sigaa-forum-img-link { display: inline-block; max-width: 100%; }',
+      '.sigaa-forum-img-link { display: inline-block; max-width: 60%; }',
       '.sigaa-forum-composer { margin: 6px 0; padding: 8px 0 0; border-top: 1px solid #ddd; text-align: left; }',
       '.sigaa-forum-composer label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }',
       '.sigaa-forum-img-url { width: 100%; box-sizing: border-box; padding: 4px; font-size: 13px; }',
