@@ -12,7 +12,7 @@
   'use strict';
 
   function init() {
-    if (!/\/portais\/discente\//.test(location.pathname)) return;
+    if (!/\/portais\/discente\/discente\.jsf$/.test(location.pathname)) return;
     if (document.getElementById('sigaa-full')) return;
 
     const main = document.getElementById('main-docente');
@@ -34,7 +34,6 @@
       '#main-docente > #sigaa-full { clear: both; width: calc(100% + 310px); margin-top: 16px; }',
       '#main-docente > #sigaa-full > .simple-panel,',
       '#main-docente > #sigaa-full > #formAtividades > .simple-panel { margin-left: 0; margin-right: 0; }',
-      '#main-docente > #sigaa-full > #turmas-portal { margin-top: 0; }',
     ].join(' ');
     document.head.appendChild(style);
   }
