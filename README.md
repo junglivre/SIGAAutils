@@ -55,17 +55,23 @@ O **SIGAA Utils** foi criado justamente para isso: **melhorar e personalizar a e
 
 - **Login automático** — entre no SIGAA sem digitar usuário e senha.
 
+- **Sessão expirada sem popup** — o aviso de sessão expirada do SIGAA não aparece mais; o redirecionamento para o login continua.
+
 - **Aviso de atualização** — aviso no canto da tela quando sai uma versão nova.
 
 - **Menus mais fluidos** — submenus do portal com transição suave.
 
 - **Horários das aulas no SIGAA** — veja o horário da sua turma direto na página inicial, com opção "Nenhum" para ocultar quando não quiser.
 
-- **Notas na página inicial** — botão "Ver notas" em cada matéria da home, que carrega as notas sem sair da página; com botão "Ocultar" para recolher.
+- **Notas na página inicial** — um chevron `▾` ao lado do Local de cada matéria; ao clicar, a tabela aparece com o mesmo cabeçalho de trimestres do boletim (A1, A2, Nota, Reavaliação e Médias Parciais); clique de novo para fechar.
+
+- **Imagens no Fórum do Curso** — no novo tópico e nas respostas, o campo "Link da imagem" publica a imagem com crédito ao SIGAA Utils. Quem tem a extensão vê a imagem; quem não tem vê o código.
 
 - **Progresso do ano letivo** — barra com a porcentagem do ano letivo já decorrida, direto na página inicial.
 
 - **Dados Institucionais mais organizados** — visual mais limpo para os dados institucionais.
+
+- **Home em largura total** — a tabela de matérias e os blocos abaixo ocupam a largura toda da página, sem o vão embaixo de Dados Institucionais.
 
 - **Notícias ocultas quando não há notícias** — o bloco de notícias some quando está vazio.
 
@@ -86,6 +92,8 @@ O **SIGAA Utils** foi criado justamente para isso: **melhorar e personalizar a e
 ## Login automático
 
 Na tela de login do SIGAA aparece um botão para salvar suas credenciais. Com a opção "Login Automático" ativada nas configurações, a extensão preenche os dados e entra sozinha — sem digitar nada.
+
+Quando a sessão expira, o SIGAA não mostra mais o popup de aviso; a extensão deixa o redirecionamento para o login acontecer.
 
 ## Como usar
 
