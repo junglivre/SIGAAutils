@@ -26,6 +26,7 @@
         "features/progresso-ano-letivo.js",
         "features/notas-home.js",
         "features/layout-home.js",
+        "features/forum-imagens.js",
         "core/atualizacao.js"
       ],
       "run_at": "document_idle"
