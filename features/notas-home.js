@@ -1,8 +1,9 @@
 /* =========================================================
-   Notas na home do discente: botão "Ver notas" por matéria.
+   Notas na home do discente: chevron "Ver notas" por matéria.
    Reescreve a navegação JSF da home em 2 POSTs (fetch
    same-origin): abrir Turma Virtual -> Ver Notas, e injeta
-   a tabela de notas abaixo da linha da matéria.
+   a tabela de notas abaixo da linha da matéria, com cabeçalho
+   de 2 níveis (grupos + sub-cabeçalhos do #trAval).
    Módulo independente: não usa SIGAAUtils, roda sozinho.
    Registrado no manifest.json (document_idle).
    ========================================================= */
@@ -14,7 +15,7 @@
   // ponytail: fila global simples; se um flow travar, o próximo
   // espera — aceitável, são 16 matérias no máximo.
   let fila = Promise.resolve();
-  const cache = new Map(); // frontEndIdTurma -> resultado (2º clique não refaz os POSTs)
+  const cache = new Map(); // frontEndIdTurma -> resultado (2º ciclo não refaz os POSTs)
 
   function extrairMapaOnclick(form) {
     const a = form.querySelector('a');
@@ -82,13 +83,31 @@
     const trs = tabela.querySelectorAll('tr');
     if (!trs.length) return null;
 
+    // 1ª tr: grupos com colspan (Matrícula, Nome, Trimestre 1, ...)
     const ths = trs[0].querySelectorAll('th');
     const cabecalhos = Array.from(ths).map((th) => (th.textContent || '').trim());
+    const gruposCompletos = [];
+    Array.from(ths).forEach((th) => {
+      const label = (th.textContent || '').trim();
+      const n = Math.max(1, parseInt(th.getAttribute('colspan') || '1', 10) || 1);
+      for (let k = 0; k < n; k++) gruposCompletos.push(label);
+    });
 
-    // 2ª tr: sub-cabeçalhos com hidden inputs abrevAval_<id>/denAval_<id>/pesoAval_<id>
+    // 2ª tr (#trAval): sub-cabeçalhos + hidden inputs abrevAval/denAval/pesoAval
+    const trAval = Array.from(trs).find((tr) => tr.id === 'trAval') || null;
     const avaliacoes = [];
-    if (trs.length > 1) {
-      const inputs = trs[1].querySelectorAll('input[type="hidden"]');
+    let subCompletos = [];
+    let temSubcabecalho = false;
+    if (trAval) {
+      const subThs = trAval.querySelectorAll('th');
+      const subs = Array.from(subThs).map((th) => (th.textContent || '').trim());
+      subThs.forEach((th, i) => {
+        const n = Math.max(1, parseInt(th.getAttribute('colspan') || '1', 10) || 1);
+        for (let k = 0; k < n; k++) subCompletos.push(subs[i] || '');
+      });
+      temSubcabecalho = subCompletos.some(Boolean);
+
+      const inputs = trAval.querySelectorAll('input[type="hidden"]');
       const porId = {};
       Array.from(inputs).forEach((inp) => {
         const m = /^(abrevAval|denAval|pesoAval)_(.+)$/.exec(inp.getAttribute('id') || '');
@@ -108,10 +127,23 @@
       ? { matricula: celulas[0], nome: celulas[1] || '', celulas }
       : null;
 
-    return { cabecalhos, avaliacoes, linha };
-  }
+    if (!linha) return { cabecalhos, colunas: [], avaliacoes, linha: null, temSubcabecalho };
 
-  // --- UI ---
+    // Descarta as 3 últimas (Resultado/Faltas/Sit.) só quando há mais de 3
+    // células — o modo "notas ocultas" pode encurtar a linha.
+    const todas = linha.celulas.slice(2);
+    const valores = todas.length > 3 ? todas.slice(0, -3) : todas;
+    const colunas = valores.map((_, i) => {
+      const idx = i + 2;
+      const grupo = gruposCompletos[idx] || '';
+      const sub = temSubcabecalho
+        ? (subCompletos[idx] || '')
+        : ((avaliacoes[i] && avaliacoes[i].abrev) || '');
+      return { grupo, sub, inicio: i === 0 || grupo !== gruposCompletos[idx - 1] };
+    });
+
+    return { cabecalhos, colunas, avaliacoes, linha, temSubcabecalho };
+  }
 
   function classificarNota(texto) {
     const t = (texto || '').trim();
@@ -130,30 +162,63 @@
     const table = document.createElement('table');
     table.className = 'nh-table';
 
-    // Notas exibidas: descarta média/faltas/situação (3 últimas células).
-    const todas = parsed.linha.celulas.slice(2);
-    const notas = todas.length > 3 ? todas.slice(0, -3) : todas;
+    const valores = parsed.linha.celulas.slice(2, 2 + parsed.colunas.length);
+    const colunas = parsed.colunas;
+    const temMedia = colunas.some((c) => /m[eé]dia\s+parcial/i.test(c.grupo));
 
-    // Cabeçalho: só as abreviações das avaliações (Matrícula/Nome ficam de fora)
-    const trh = document.createElement('tr');
-    notas.forEach((_, i) => {
-      const th = document.createElement('th');
-      th.textContent = (parsed.avaliacoes[i] && parsed.avaliacoes[i].abrev) || '—';
-      trh.appendChild(th);
-    });
-    table.appendChild(trh);
+    const thead = document.createElement('thead');
+    if (parsed.temSubcabecalho) {
+      const grupos = [];
+      colunas.forEach((c) => {
+        const last = grupos[grupos.length - 1];
+        if (last && last.grupo === c.grupo) last.items.push(c);
+        else grupos.push({ grupo: c.grupo, items: [c] });
+      });
+      const row1 = document.createElement('tr');
+      const row2 = document.createElement('tr');
+      grupos.forEach((g) => {
+        const span = g.items.length;
+        const semSub = span === 1 && !g.items[0].sub;
+        const th1 = document.createElement('th');
+        th1.textContent = g.grupo;
+        th1.colSpan = span;
+        if (semSub) th1.rowSpan = 2;
+        if (g.items[0].inicio) th1.className = 'nh-gstart';
+        row1.appendChild(th1);
+        if (!semSub) {
+          g.items.forEach((c, i) => {
+            const th2 = document.createElement('th');
+            th2.textContent = c.sub;
+            if (i === 0 && c.inicio) th2.className = 'nh-gstart';
+            row2.appendChild(th2);
+          });
+        }
+      });
+      thead.appendChild(row1);
+      thead.appendChild(row2);
+    } else {
+      const row = document.createElement('tr');
+      colunas.forEach((c) => {
+        const th = document.createElement('th');
+        th.textContent = c.sub || c.grupo || '—';
+        if (c.inicio) th.className = 'nh-gstart';
+        row.appendChild(th);
+      });
+      thead.appendChild(row);
+    }
+    table.appendChild(thead);
 
-    // Linha de notas do discente (sem Matrícula/Nome). As notas do
-    // fechamento do trimestre são as 3 últimas exibidas — só elas recebem cor.
     const trd = document.createElement('tr');
-    notas.forEach((txt, i) => {
+    valores.forEach((txt, i) => {
       const td = document.createElement('td');
       td.textContent = txt;
-      // 6ª-última contando as ocultas (média/faltas/situação) = 1ª do fechamento
-      if (i === notas.length - 3) td.style.paddingLeft = '20px';
-      if (i >= notas.length - 3) {
+      if (colunas[i] && colunas[i].inicio) td.className = 'nh-gstart';
+      const deveColorir = colunas[i] && (temMedia
+        ? /m[eé]dia\s+parcial/i.test(colunas[i].grupo)
+        : i >= colunas.length - 3);
+      if (deveColorir) {
         const cls = classificarNota(txt);
-        if (cls) td.className = cls;
+        if (cls) td.className = (td.className ? td.className + ' ' : '') + cls;
       }
       trd.appendChild(td);
     });
@@ -170,74 +235,78 @@
     tdPainel.appendChild(span);
   }
 
-  function addBotaoOcultar(tdPainel, btnVer) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'nh-btn nh-ocultar';
-    btn.textContent = 'Ocultar';
-    btn.addEventListener('click', () => {
-      if (btnVer) btnVer.style.display = ''; // "Ver notas" volta
-      const tr = tdPainel.closest('tr');
-      if (tr) tr.remove();
-    });
-    tdPainel.appendChild(btn);
-  }
-
-  function mostrarResultado(tdPainel, res, btnVer) {
+  function mostrarResultado(tdPainel, res) {
     if (!res.ok) {
       setStatus(tdPainel, res.motivo === 'ver_notas_nao_encontrado'
         ? 'Notas indisponíveis para esta matéria.' : 'Não foi possível carregar as notas.');
-      addBotaoOcultar(tdPainel, btnVer);
       return;
     }
     const doc = new DOMParser().parseFromString(res.html, 'text/html');
     const parsed = parsearTabelaNotas(doc);
     if (!parsed || !parsed.linha) {
       setStatus(tdPainel, 'Nenhuma nota publicada.');
-      addBotaoOcultar(tdPainel, btnVer);
       return;
     }
     tdPainel.textContent = '';
-    addBotaoOcultar(tdPainel, btnVer); // Ocultar em cima das notas
     tdPainel.appendChild(montarTabela(parsed));
   }
 
-  function criarBotao(form) {
+  // --- UI ---
+
+  function criarChevron(form, row) {
     const mapa = extrairMapaOnclick(form);
     if (!mapa || !mapa.frontEndIdTurma) return null;
+
+    const local = row.querySelector('td.descricao + td.info') || row.children[1];
+    if (!local || !local.classList || !local.classList.contains('info')) return null;
+
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'nh-btn';
-    btn.textContent = 'Ver notas';
+    btn.className = 'nh-chevron';
+    btn.setAttribute('aria-label', 'Ver notas');
+    btn.setAttribute('title', 'Ver notas');
+    btn.setAttribute('aria-expanded', 'false');
+    const icon = document.createElement('span');
+    icon.className = 'nh-chevron-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = '▾';
+    btn.appendChild(icon);
+    local.appendChild(btn);
 
     btn.addEventListener('click', () => {
-      btn.style.display = 'none'; // some até o usuário clicar em Ocultar
-      // painel já existe (2º clique): reusa
-      let trPainel = form.closest('tr').nextElementSibling;
-      const jaTem = trPainel && trPainel.classList.contains('nh-painel');
-      if (!jaTem) {
-        trPainel = document.createElement('tr');
-        trPainel.className = 'nh-painel';
-        const td = document.createElement('td');
-        td.colSpan = 4;
-        trPainel.appendChild(td);
-        form.closest('tr').insertAdjacentElement('afterend', trPainel);
+      const aberto = row.nextElementSibling && row.nextElementSibling.classList.contains('nh-painel')
+        ? row.nextElementSibling : null;
+      if (aberto) {
+        aberto.remove();
+        btn.setAttribute('aria-expanded', 'false');
+        btn.classList.remove('nh-open');
+        return;
       }
-      const tdPainel = trPainel.querySelector('td');
+
+      const trPainel = document.createElement('tr');
+      trPainel.className = 'nh-painel';
+      const td = document.createElement('td');
+      td.colSpan = 5;
+      trPainel.appendChild(td);
+      row.insertAdjacentElement('afterend', trPainel);
+
+      btn.setAttribute('aria-expanded', 'true');
+      btn.classList.add('nh-open');
 
       const chave = mapa.frontEndIdTurma;
       if (cache.has(chave)) {
-        mostrarResultado(tdPainel, cache.get(chave), btn);
+        mostrarResultado(td, cache.get(chave));
         return;
       }
-      setStatus(tdPainel, 'Carregando notas...');
+      setStatus(td, 'Carregando notas...');
       fila = fila.then(() =>
         buscarNotas(form).then((res) => {
-          cache.set(chave, res);
-          mostrarResultado(tdPainel, res, btn);
+          if (res.ok) cache.set(chave, res);
+          mostrarResultado(td, res);
         })
       );
     });
+
     return btn;
   }
 
@@ -248,22 +317,27 @@
     const style = document.createElement('style');
     style.id = 'notas-home-css';
     style.textContent = [
-      '.nh-btn { margin-top: 4px; font-size: 12px; padding: 2px 10px; cursor: pointer; }',
+      '.nh-chevron { margin-left: 4px; padding: 4px 6px; border: 0; border-radius: 3px; background: none; cursor: pointer; color: inherit; line-height: 1; vertical-align: middle; font-size: 1em; }',
+      '.nh-chevron:hover { background: rgba(0, 0, 0, 0.08); }',
+      '.nh-chevron .nh-chevron-icon { display: inline-block; transition: transform 120ms; }',
+      '.nh-chevron.nh-open .nh-chevron-icon { transform: rotate(180deg); }',
+      '.nh-chevron:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }',
       '.nh-painel > td { background: #f7f7f7; padding: 8px 12px; }',
       '.nh-status { color: #666; font-size: 13px; }',
-      '.nh-table { border-collapse: collapse; margin: 4px 0; }',
+      '.nh-table { width: 100%; border-collapse: collapse; margin: 4px 0; }',
       '.nh-table th, .nh-table td { border: 1px solid #ccc; padding: 3px 8px; font-size: 13px; text-align: right; }',
-      '.nh-table th { background: #eef; }',
-      '.nh-table td:nth-child(2) { text-align: left; }',
-      '.nh-n6 { color: tomato; } .nh-n8 { color: orange; } .nh-nok { color: lime; } .nh-n10 { color: plum; }',
-      '.nh-ocultar { margin-bottom: 4px; }',
+      '.nh-table thead th { font-size: 11.5px; line-height: 1.2; padding: 4px 6px; }',
+      '.nh-table thead tr:first-child th { background: #e3e8f7; text-align: center !important; }',
+      '.nh-table thead tr:nth-child(2) th { background: #eef; text-align: right; }',
+      '.nh-gstart { border-left: 2px solid #999 !important; }',
+      '.nh-n6 { color: #b91c1c; } .nh-n8 { color: #b45309; } .nh-nok { color: #15803d; } .nh-n10 { color: #7e22ce; }',
     ].join(' ');
     document.head.appendChild(style);
 
     const forms = document.querySelectorAll('form[id^="form_acessarTurmaVirtual"]');
     Array.from(forms).forEach((form) => {
-      const btn = criarBotao(form);
-      if (btn) form.insertAdjacentElement('afterend', btn);
+      const row = form.closest('tr');
+      if (row) criarChevron(form, row);
     });
   }
 
@@ -272,7 +346,7 @@
     // no browser não expõe nada
   } else {
     window.SIGAAUtilsNotasHome = {
-      extrairMapaOnclick, postForm, buscarNotas, parsearTabelaNotas, classificarNota,
+      extrairMapaOnclick, postForm, buscarNotas, parsearTabelaNotas, montarTabela, classificarNota,
     };
   }
 
