@@ -19,6 +19,7 @@
         "features/horario.js",
         "features/progresso-ano-letivo.js",
         "features/notas-home.js",
+        "features/layout-home.js",
         "core/atualizacao.js"
       ],
       "run_at": "document_idle"
