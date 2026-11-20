@@ -5,6 +5,12 @@
   "description": "Utilitários para o SIGAA do IFC (sig.ifc.edu.br)",
   "content_scripts": [
     {
+      "matches": ["https://sig.ifc.edu.br/sigaa/expirada.jsp*"],
+      "js": ["core/alerta-sessao.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
       "matches": ["https://sig.ifc.edu.br/*"],
       "css": ["core/style.css"],
       "js": [
