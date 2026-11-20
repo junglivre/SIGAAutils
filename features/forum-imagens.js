@@ -14,12 +14,13 @@
   const DESCRICAO = 'Imagem exibida pelo SIGAA Utils: github.com/zebedelu/SIGAAutils';
   const RE_ANGLE = /<!\s*\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*>/i;
   const RE_TAG = /<sigaautils>\s*!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*<\/sigaautils>/i;
+  const RE_BBCODE = /\[sigaautils\]\s*!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*\[\/sigaautils\]/i;
   const RE_PLAIN = /!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/i;
 
   function findSnippet(texto) {
     const t = texto || '';
     const candidatos = [];
-    [RE_ANGLE, RE_TAG, RE_PLAIN].forEach((re) => {
+    [RE_ANGLE, RE_TAG, RE_BBCODE, RE_PLAIN].forEach((re) => {
       const m = re.exec(t);
       if (m) candidatos.push({ alt: m[1] || '', url: m[2], index: m.index, length: m[0].length });
     });
@@ -55,6 +56,7 @@
     a.href = s.url;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
+    a.referrerPolicy = 'no-referrer';
 
     const img = document.createElement('img');
     img.className = 'sigaa-forum-img';
@@ -92,7 +94,7 @@
     const style = document.createElement('style');
     style.id = 'sigaa-forum-css';
     style.textContent = [
-      '.sigaa-forum-img { display: block; max-width: 100%; height: auto; margin: 8px 0; cursor: zoom-in; }',
+      '.sigaa-forum-img { display: block; max-width: 100%; height: auto; margin: 8px 0; cursor: pointer; }',
       '.sigaa-forum-img-link { display: inline-block; max-width: 100%; }',
       '.sigaa-forum-composer { margin: 6px 0; padding: 8px 0 0; border-top: 1px solid #ddd; text-align: left; }',
       '.sigaa-forum-composer label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }',
