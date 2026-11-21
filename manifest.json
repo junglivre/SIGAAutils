@@ -1,8 +1,12 @@
 {
   "manifest_version": 3,
   "name": "SIGAA utils",
-  "version": "1.4.0",
-  "description": "Utilitários para o SIGAA do IFC (sig.ifc.edu.br)",
+  "version": "1.5.1",
+  "description": "Utilitários para o SIGAA e a Central de Eventos do IFC",
+  "permissions": ["notifications"],
+  "background": {
+    "service_worker": "background/notificacoes.js"
+  },
   "content_scripts": [
     {
       "matches": ["https://sig.ifc.edu.br/sigaa/expirada.jsp*"],
@@ -26,9 +30,20 @@
         "features/progresso-ano-letivo.js",
         "features/notas-home.js",
         "features/layout-home.js",
+        "features/notas-alteradas.js",
+        "features/painel-home.js",
         "features/forum-imagens.js",
+        "features/turma-dashboard.js",
         "core/atualizacao.js"
       ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://centraldeeventos.ifc.edu.br/participante/*",
+        "https://centraldeeventos.ifc.edu.br/evento/login*"
+      ],
+      "js": ["lib/zip.js", "features/eventos-certificados.js"],
       "run_at": "document_idle"
     }
   ],

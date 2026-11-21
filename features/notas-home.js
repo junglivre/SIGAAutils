@@ -3,7 +3,9 @@
    Reescreve a navegação JSF da home em 2 POSTs (fetch
    same-origin): abrir Turma Virtual -> Ver Notas, e injeta
    a tabela de notas abaixo da linha da matéria, com cabeçalho
-   de 2 níveis (grupos + sub-cabeçalhos do #trAval).
+   de 2 níveis (grupos + sub-cabeçalhos do #trAval), o bloco
+   "Andamento das Aulas" (extraído do 1º POST) e o banner de
+   aprovação (soma das médias parciais; 18 pontos passa) acima.
    Módulo independente: não usa SIGAAUtils, roda sozinho.
    Registrado no manifest.json (document_idle).
    ========================================================= */
@@ -16,6 +18,7 @@
   // espera — aceitável, são 16 matérias no máximo.
   let fila = Promise.resolve();
   const cache = new Map(); // frontEndIdTurma -> resultado (2º ciclo não refaz os POSTs)
+  let viewStatePost1 = ''; // ViewState devolvido pelo último POST 1 (reuso no lote)
 
   function extrairMapaOnclick(form) {
     const a = form.querySelector('a');
@@ -42,6 +45,14 @@
     });
   }
 
+  // Serializa qualquer fluxo que use a mesma turma selecionada na sessão.
+  // A varredura em lote usa isto para não cruzar com um clique no chevron.
+  function enfileirar(tarefa) {
+    const p = fila.then(tarefa);
+    fila = p.then(() => {}, () => {});
+    return p;
+  }
+
   function buscarNotas(form) {
     const mapa = extrairMapaOnclick(form);
     if (!mapa) return Promise.resolve({ ok: false, motivo: 'link_turma_nao_encontrado' });
@@ -54,11 +65,17 @@
       const nome = inp.getAttribute('name');
       if (nome) params[nome] = inp.getAttribute('value') || '';
     });
+    // O lote reusa o mesmo form; o ViewState da home pode ser consumido no
+    // primeiro POST. Usa o token devolvido pelo POST 1 anterior quando houver.
+    const usouViewState = !!viewStatePost1;
+    if (viewStatePost1) params['javax.faces.ViewState'] = viewStatePost1;
     return postForm(action, params)
       .then((html1) => {
         const doc1 = new DOMParser().parseFromString(html1, 'text/html');
         const vs1 = doc1.querySelector('input[name="javax.faces.ViewState"]');
         if (!vs1) throw { motivo: 'viewstate_nao_encontrado' };
+        viewStatePost1 = vs1.getAttribute('value') || '';
+        const andamento = parsearAndamento(doc1);
         const links = Array.from(doc1.querySelectorAll('a'));
         const verNotas = links.find((l) => /Ver\s+Notas/i.test(l.textContent || ''));
         if (!verNotas) throw { motivo: 'ver_notas_nao_encontrado' };
@@ -71,10 +88,19 @@
         while ((m2 = re2.exec(onclick2)) !== null) params2[m2[1]] = m2[2];
         if (!params2['formMenu']) params2['formMenu'] = 'formMenu';
         params2['javax.faces.ViewState'] = vs1.getAttribute('value');
-        return postForm('/sigaa/ava/index.jsf', params2);
+        return postForm('/sigaa/ava/index.jsf', params2)
+          .then((html2) => ({ ok: true, html: html2, andamento }));
       })
-      .then((html2) => ({ ok: true, html: html2 }))
-      .catch((e) => ({ ok: false, motivo: (e && e.motivo) || 'fetch_erro' }));
+      .catch((e) => {
+        const motivo = (e && e.motivo) || 'fetch_erro';
+        if (motivo === 'ver_notas_nao_encontrado' && usouViewState) {
+          // O token do POST 1 anterior não serve para esta turma: volta ao
+          // ViewState da página e tenta uma vez.
+          viewStatePost1 = '';
+          return buscarNotas(form);
+        }
+        return { ok: false, motivo };
+      });
   }
 
   function parsearTabelaNotas(doc) {
@@ -145,15 +171,97 @@
     return { cabecalhos, colunas, avaliacoes, linha, temSubcabecalho };
   }
 
-  function classificarNota(texto) {
+  // O 1º POST (Turma Virtual) traz o painel "Andamento das Aulas" na
+  // coluna direita: "Aulas (Ministradas/Total): 77 / 80" e a barra.
+  function parsearAndamento(doc) {
+    if (!doc || typeof doc.querySelectorAll !== 'function') return null;
+    let paineis = [];
+    try {
+      paineis = Array.from(doc.querySelectorAll('.rich-stglpanel'));
+    } catch (e) {
+      return null;
+    }
+    const painel = paineis.find((p) => /Andamento das Aulas/i.test(p.textContent || ''));
+    if (!painel) return null;
+
+    const m = /Aulas\s*\(Ministradas\/Total\):\s*(\d+)\s*\/\s*(\d+)/i.exec(painel.textContent || '');
+    if (!m) return null;
+    const ministradas = Number(m[1]);
+    const total = Number(m[2]);
+
+    let percentual = null;
+    let rotulo = '';
+    let barra = null;
+    try {
+      barra = painel.querySelector ? painel.querySelector('.progress-bar') : null;
+    } catch (e) {
+      barra = null;
+    }
+    if (barra) {
+      try {
+        rotulo = (barra.textContent || '').trim();
+        const wm = /width:\s*([\d.,]+)%/.exec(barra.getAttribute('style') || '');
+        if (wm) percentual = Number(wm[1].replace(',', '.'));
+        if (percentual === null) {
+          const pm = /([\d.,]+)%/.exec(rotulo);
+          if (pm) percentual = Number(pm[1].replace(',', '.'));
+        }
+      } catch (e) {
+        percentual = null;
+        rotulo = '';
+      }
+    }
+    if (percentual === null && total > 0) percentual = (ministradas / total) * 100;
+    if (!Number.isFinite(percentual)) percentual = 0;
+    if (!rotulo) rotulo = Math.floor(percentual) + '%';
+    return { ministradas, total, percentual, rotulo };
+  }
+
+  function parsearNota(texto) {
     const t = (texto || '').trim();
-    if (!t || t === '--' || t === '-') return '';
+    if (!t || t === '--' || t === '-') return null;
     const n = Number(t.replace(',', '.'));
-    if (Number.isNaN(n)) return '';
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function classificarNota(texto) {
+    const n = parsearNota(texto);
+    if (n === null) return '';
     if (n === 10) return 'nh-n10';
     if (n < 6) return 'nh-n6';
     if (n < 8) return 'nh-n8';
     return 'nh-nok';
+  }
+
+  // A soma das 3 médias parciais (0–10 cada) precisa chegar a 18
+  // (média 6,0). "Cerca de" porque arredonda o que falta p/ cima.
+  function calcularAprovacao(parsed) {
+    if (!parsed || !parsed.linha || !parsed.colunas) return null;
+    const valores = parsed.linha.celulas.slice(2, 2 + parsed.colunas.length);
+    let soma = 0;
+    let encontrados = 0;
+    parsed.colunas.forEach((c, i) => {
+      if (!/m[eé]dia\s+parcial/i.test(c.grupo || '')) return;
+      const n = parsearNota(valores[i]);
+      if (n === null) return;
+      soma += n;
+      encontrados++;
+    });
+    if (!encontrados) return null;
+
+    const passou = soma >= 18;
+    const faltam = Math.ceil(Math.max(0, 18 - soma) * 10) / 10;
+    const textoFaltam = Number.isInteger(faltam)
+      ? String(faltam)
+      : faltam.toFixed(1).replace('.', ',');
+    return {
+      soma,
+      passou,
+      faltam,
+      mensagem: passou
+        ? 'Parabéns! Você passou nessa matéria'
+        : 'Faltam cerca de ' + textoFaltam + ' ' + (faltam === 1 ? 'ponto' : 'pontos') + ' para passar nessa matéria',
+    };
   }
 
   function montarTabela(parsed) {
@@ -227,6 +335,45 @@
     return wrap;
   }
 
+  function montarResultado(aprovacao) {
+    const box = document.createElement('div');
+    box.className = 'nh-resultado ' + (aprovacao.passou ? 'nh-resultado-ok' : 'nh-resultado-falta');
+    box.textContent = aprovacao.mensagem;
+    return box;
+  }
+
+  function montarAndamento(andamento) {
+    const wrap = document.createElement('div');
+    wrap.className = 'nh-andamento';
+
+    const titulo = document.createElement('div');
+    titulo.className = 'nh-andamento-title';
+    titulo.textContent = 'Andamento das Aulas';
+    wrap.appendChild(titulo);
+
+    const aulas = document.createElement('div');
+    aulas.className = 'nh-andamento-aulas';
+    aulas.textContent = 'Aulas (Ministradas/Total): ' + andamento.ministradas + ' / ' + andamento.total;
+    wrap.appendChild(aulas);
+
+    const track = document.createElement('div');
+    track.className = 'nh-andamento-track';
+    const fill = document.createElement('div');
+    fill.className = 'nh-andamento-fill';
+    const pct = Math.max(0, Math.min(100, andamento.percentual));
+    fill.style.width = pct + '%';
+    fill.textContent = andamento.rotulo || (Math.floor(pct) + '%');
+    track.appendChild(fill);
+    wrap.appendChild(track);
+
+    const legenda = document.createElement('div');
+    legenda.className = 'nh-andamento-legenda';
+    legenda.textContent = '% de Carga Horária Ministrada';
+    wrap.appendChild(legenda);
+
+    return wrap;
+  }
+
   function setStatus(tdPainel, texto) {
     tdPainel.textContent = '';
     const span = document.createElement('span');
@@ -247,7 +394,10 @@
       setStatus(tdPainel, 'Nenhuma nota publicada.');
       return;
     }
+    const aprovacao = calcularAprovacao(parsed);
     tdPainel.textContent = '';
+    if (aprovacao) tdPainel.appendChild(montarResultado(aprovacao));
+    if (res.andamento) tdPainel.appendChild(montarAndamento(res.andamento));
     tdPainel.appendChild(montarTabela(parsed));
   }
 
@@ -299,7 +449,7 @@
         return;
       }
       setStatus(td, 'Carregando notas...');
-      fila = fila.then(() =>
+      enfileirar(() =>
         buscarNotas(form).then((res) => {
           if (res.ok) cache.set(chave, res);
           mostrarResultado(td, res);
@@ -324,6 +474,15 @@
       '.nh-chevron:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }',
       '.nh-painel > td { background: #f7f7f7; padding: 8px 12px; }',
       '.nh-status { color: #666; font-size: 13px; }',
+      '.nh-resultado { margin: 4px 0 10px; padding: 12px 14px; border: 2px solid; border-radius: 8px; font-size: 16px; font-weight: 700; line-height: 1.3; text-align: center; }',
+      '.nh-resultado-ok { border-color: #15803d; background: #e8f5e9; color: #14532d; }',
+      '.nh-resultado-falta { border-color: #b45309; background: #fff7e6; color: #7c2d12; }',
+      '.nh-andamento { margin: 4px 0 10px; padding: 8px 10px; border: 1px solid #c7d4e6; border-radius: 8px; background: #fff; }',
+      '.nh-andamento-title { margin-bottom: 5px; font-size: 12px; font-weight: 700; color: #15428b; }',
+      '.nh-andamento-aulas { margin-bottom: 4px; font-size: 12.5px; }',
+      '.nh-andamento-track { height: 18px; border-radius: 5px; background: #e2e8f0; overflow: hidden; }',
+      '.nh-andamento-fill { height: 100%; background: #4a7ebb; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; white-space: nowrap; }',
+      '.nh-andamento-legenda { margin-top: 2px; font-size: 10px; color: #555; text-align: center; }',
       '.nh-table { width: 100%; border-collapse: collapse; margin: 4px 0; }',
       '.nh-table th, .nh-table td { border: 1px solid #ccc; padding: 3px 8px; font-size: 13px; text-align: right; }',
       '.nh-table thead th { font-size: 11.5px; line-height: 1.2; padding: 4px 6px; }',
@@ -341,14 +500,11 @@
     });
   }
 
-  // ponytail: export só para o check Node (notas-home-check.js); browser ignora
-  if (typeof process === 'undefined') {
-    // no browser não expõe nada
-  } else {
-    window.SIGAAUtilsNotasHome = {
-      extrairMapaOnclick, postForm, buscarNotas, parsearTabelaNotas, montarTabela, classificarNota,
-    };
-  }
+  // Export para o check Node e para a varredura em lote (features/notas-alteradas.js).
+  window.SIGAAUtilsNotasHome = {
+    extrairMapaOnclick, postForm, enfileirar, buscarNotas, parsearTabelaNotas, parsearAndamento,
+    montarTabela, montarAndamento, montarResultado, classificarNota, calcularAprovacao,
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

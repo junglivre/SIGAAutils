@@ -4,6 +4,8 @@
    de cada linha — marcação .nota por engano do SIGAA) e a
    situação (última nota) em cada linha da tabela. Na home,
    esconde o bloco #noticias-portal quando não há notícias.
+   As cores ficam no core/style.css sob html.sigaa-melhor-boletim;
+   a opção "Exibir melhor boletim" da engrenagem liga/desliga.
    Módulo independente: não usa SIGAAUtils, roda sozinho.
    Registrado no manifest.json (document_idle).
    ========================================================= */
@@ -18,7 +20,9 @@
       noticias.style.display = 'none';
     }
 
-    // Notas: verde (8 e 9), laranja, tomate, ameixa (10)
+    // Notas: verde (8 e 9), laranja, tomate, ameixa (10).
+    // A cor é aplicada pelo core/style.css sob html.sigaa-melhor-boletim;
+    // a engrenagem liga/desliga essa classe.
     document.querySelectorAll('.nota').forEach((element) => {
       let cor = 'lime';
       const nota = Number(element.textContent);
@@ -31,7 +35,7 @@
         cor = 'plum';
       }
 
-      element.style.color = cor;
+      element.style.setProperty('--sigaa-nota-cor', cor);
     });
 
     // Faltas: penúltima nota de cada linha (classe .nota por engano do SIGAA).
@@ -43,8 +47,10 @@
       const faltas = Number(notas[notas.length - 2].textContent);
       if (Number.isNaN(faltas)) return;
       const t = Math.min(faltas / FALTAS_MAX, 1);
-      notas[notas.length - 2].style.color =
-        `rgb(${Math.round(255 * t)}, ${Math.round(255 * (1 - t))}, 0)`;
+      notas[notas.length - 2].style.setProperty(
+        '--sigaa-nota-cor',
+        `rgb(${Math.round(255 * t)}, ${Math.round(255 * (1 - t))}, 0)`
+      );
     });
 
     // Situação (última nota da linha): primeiro caractere "R" (REP/REC/REPF...)
@@ -54,7 +60,7 @@
       if (notas.length < 1) return;
       const situacao = notas[notas.length - 1];
       const s = situacao.textContent.trim();
-      situacao.style.color = s.charAt(0) === 'R' ? 'tomato' : 'lime';
+      situacao.style.setProperty('--sigaa-nota-cor', s.charAt(0) === 'R' ? 'tomato' : 'lime');
     });
   }
 

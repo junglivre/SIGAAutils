@@ -11,7 +11,8 @@
    chamado pelo dark-mode.js e pelo settings-ui.js sempre que
    o estado (escuro/papel/preset) muda. updateFire é o único
    dono da classe wallpaper-active (body transparente): ela
-   vale quando camada OU fogo estão ativos.
+   vale quando camada OU fogo estão ativos. Na Turma Virtual o
+   fogo não inicia (página pesada).
    ========================================================= */
 (function () {
   'use strict';
@@ -20,6 +21,18 @@
   let fogo = null; // { cancela() }
 
   function updateFire() {
+    // Turma Virtual: sem papel/fogo — o dashboard cobre a página e o loop
+    // do fogo pesaria sem aparecer.
+    if (SIGAAUtils.isTurmaVirtual()) {
+      if (fogo) {
+        fogo.cancela();
+        fogo = null;
+      }
+      SIGAAUtils.removerPapelDeParede();
+      document.body.classList.remove('wallpaper-active');
+      return;
+    }
+
     const temLayer = SIGAAUtils.hasWallpaper();
     // O fogo é o preset "Fogo Roxo" — independe do modo escuro.
     // getPreset vive no settings-ui.js (resolvido em tempo de chamada).

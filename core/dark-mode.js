@@ -29,8 +29,13 @@
       video,
       picture,
       canvas,
-      svg,
-      .nota {
+      svg {
+          filter: invert(1) hue-rotate(180deg) !important;
+      }
+
+      /* Só re-inverte o boletim quando as cores estão ativas; sem a classe,
+         o filtro do body já deixa o número claro no escuro. */
+      html.sigaa-melhor-boletim .nota {
           filter: invert(1) hue-rotate(180deg) !important;
       }
 
@@ -47,6 +52,37 @@
       }
       #settings-panel .settings-item:hover {
           background: #333 !important;
+      }
+      #settings-panel .settings-section-title {
+          color: #8bb8e8 !important;
+          border-bottom-color: #444 !important;
+      }
+      #settings-panel .settings-section-title::before {
+          background: #8bb8e8 !important;
+      }
+      #settings-panel .settings-action {
+          background: #2b2b2b !important;
+          color: #eee !important;
+          border-color: #555 !important;
+      }
+      #settings-panel .settings-action:hover {
+          background: #383838 !important;
+          border-color: #6b8fb5 !important;
+      }
+      #settings-panel .settings-action:active {
+          background: #444 !important;
+      }
+      #settings-panel .settings-action:focus-visible {
+          outline-color: #8bb8e8 !important;
+      }
+      #settings-panel .settings-action-icon {
+          filter: none !important;
+          color: #8bb8e8 !important;
+      }
+      #settings-panel .url-input {
+          background: #1b1b1b !important;
+          color: #eee !important;
+          border: 1px solid #555 !important;
       }
       #update-toast .update-toast-text {
           color: #eee !important;

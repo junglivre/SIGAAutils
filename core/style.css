@@ -22,7 +22,7 @@ body.wallpaper-active {
 	top: 50px;
 	left: 10px;
 	z-index: 999999;
-	min-width: 220px;
+	min-width: 300px;
 	background: #fff;
 	border: 1px solid #ccc;
 	border-radius: 8px;
@@ -41,12 +41,85 @@ body.wallpaper-active {
 	background: #f0f0f0;
 }
 
+.settings-section-title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 16px 0 6px;
+	padding-bottom: 6px;
+	border-bottom: 1px solid #d5dde7;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: #1f4e79;
+}
+
+.settings-section-title:first-of-type {
+	margin-top: 2px;
+}
+
+.settings-section-title::before {
+	content: '';
+	width: 4px;
+	height: 13px;
+	border-radius: 2px;
+	background: #2e6da4;
+}
+
+.settings-action {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	width: 100%;
+	margin: 6px 0;
+	padding: 9px 12px;
+	border: 1px solid #c9d3df;
+	border-radius: 6px;
+	background: #fff;
+	color: #1f2937;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	box-sizing: border-box;
+	transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.settings-action:hover {
+	background: #f4f7fb;
+	border-color: #9db5cf;
+	box-shadow: 0 1px 3px rgba(31, 78, 121, 0.12);
+}
+
+.settings-action:active {
+	background: #e9f0f7;
+}
+
+.settings-action:focus-visible {
+	outline: 2px solid #2e6da4;
+	outline-offset: 1px;
+}
+
+.settings-action-label {
+	flex: 1 1 auto;
+}
+
+.settings-action-icon {
+	flex: 0 0 auto;
+	width: 20px;
+	height: 20px;
+	color: #2e6da4;
+}
+
 .url-input {
 	margin-top: 8px;
-	padding: 4px;
-	width: 60%;
+	padding: 6px 8px;
+	width: 100%;
+	border: 1px solid #c9d3df;
+	border-radius: 6px;
 	box-sizing: border-box;
-	font-size: 12px;
+	font-size: 13px;
 }
 
 /* Papeis de parede pré-definidos (rádios) */
@@ -88,6 +161,11 @@ th:nth-child(2) {
 }
 .nota {
 	font-weight: bolder;
+}
+
+/* Cores do boletim — só com "Exibir melhor boletim" ligado (settings-ui.js) */
+html.sigaa-melhor-boletim .nota {
+	color: var(--sigaa-nota-cor) !important;
 }
 
 /* Botão de salvar credenciais na tela de login (login-auto.js) */

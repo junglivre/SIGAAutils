@@ -2,7 +2,8 @@
    Horários acadêmicos — mostra o horário das aulas na home.
    Independente (não usa SIGAAUtils). Lê content/horarios/index.json
    (gerado por tools/horarios/fatiar_horarios.py) e injeta, acima de
-   #noticias-portal, um bloco com <select> (turma) + <img>
+   #noticias-portal, um bloco com <select> (turma), dois botões
+   externos (horários acadêmicos e Central de Eventos) + <img>
    (imagem fatiada do PDF). A turma escolhida fica salva em
    localStorage (sigaa_utils_horario_turma) e é restaurada na
    próxima carga. Preciso do web_accessible_resources no
@@ -19,6 +20,16 @@
   }
   botao_redirect_horarios.id = "horarios-academicos-button";
 
+  const botao_eventos = document.createElement('button');
+  botao_eventos.textContent = 'Abrir página de Eventos IFC ↗';
+  botao_eventos.onclick = () => {
+    window.open("https://centraldeeventos.ifc.edu.br/participante/home/");
+  }
+  botao_eventos.id = "eventos-ifc-button";
+
+  const acoes = document.createElement('div');
+  acoes.className = 'horario-acoes';
+
   const CHAVE_TURMA = 'sigaa_utils_horario_turma';
 
   const div = document.createElement('div');
@@ -34,12 +45,17 @@
     #horario-portal { background: #fff; border: 1px solid #c9c9c9; border-radius: 6px;
       padding: 10px; margin: 15px 0; }
     #horario-portal select { max-width: 100%; font-size: 13px; padding: 4px 6px; }
+    #horario-portal .horario-acoes { display: inline-flex; flex-wrap: nowrap; align-items: stretch;
+      gap: 6px; margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+    #horario-portal .horario-acoes button { cursor: pointer; }
     #horario-portal img { display: block; max-width: 100%; height: auto; margin-top: 8px; }`;
 
   document.head.appendChild(css);
   ALVO.parentNode.insertBefore(div, ALVO);
   div.appendChild(select);
-  div.appendChild(botao_redirect_horarios);
+  acoes.appendChild(botao_redirect_horarios);
+  acoes.appendChild(botao_eventos);
+  div.appendChild(acoes);
   div.appendChild(img);
 
   let turmas = [];

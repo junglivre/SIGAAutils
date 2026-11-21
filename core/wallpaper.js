@@ -7,16 +7,32 @@
    sigaa_utils_papel_url (persistência via settings-ui.js).
    Registrado no manifest.json. Expõe via SIGAAUtils:
    aplicarPapelDeParede, removerPapelDeParede, urlValida
-   (usados pelo settings-ui.js) e hasWallpaper (usado pelo
-   fire.js). A classe wallpaper-active do body é controlada
-   exclusivamente pelo SIGAAUtils.updateFire (fire.js).
+   (usados pelo settings-ui.js) e hasWallpaper/isTurmaVirtual
+   (usados pelo fire.js). A classe wallpaper-active do body é
+   controlada exclusivamente pelo SIGAAUtils.updateFire (fire.js).
+   Na Turma Virtual a camada não é criada (página pesada).
    ========================================================= */
 (function () {
   'use strict';
 
   const LAYER_ID = 'wallpaper-layer';
 
+  // A Turma Virtual cobre a viewport com o dashboard: papel/fogo ali
+  // só gastariam CPU/GPU à toa (o fogo roda em requestAnimationFrame).
+  function isTurmaVirtual() {
+    return !!(
+      document.getElementById('baseLayout') &&
+      document.getElementById('barraEsquerda') &&
+      document.getElementById('conteudo') &&
+      document.getElementById('formMenu')
+    );
+  }
+
   function aplicarPapelDeParede(url) {
+    if (isTurmaVirtual()) {
+      removerPapelDeParede();
+      return;
+    }
     // Escapa aspas e barras invertidas para não quebrar o CSS
     const limpa = url.replace(/["\\]/g, '\\$&');
     let layer = document.getElementById(LAYER_ID);
@@ -57,5 +73,6 @@
     removerPapelDeParede,
     hasWallpaper,
     urlValida,
+    isTurmaVirtual,
   });
 })();

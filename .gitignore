@@ -10,3 +10,7 @@ horarios_academicos.pdf
 
 docs/
 desktop.ini
+
+.slim/deepwork/
+.playwright-mcp/
+.opencode/
