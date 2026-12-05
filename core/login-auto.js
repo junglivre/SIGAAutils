@@ -83,6 +83,10 @@
     if (user && senha && !temErroLogin()) {
       const submit = el.user.form && el.user.form.querySelector('input[type="submit"], button[type="submit"]');
       if (submit) {
+        // A camada de carregamento (core/carregamento.js) assume daqui até a
+        // página seguinte, via flag lida no document_start.
+        try { sessionStorage.setItem('sigaa_utils_login_pendente', String(Date.now())); } catch (e) { /* sem sessionStorage */ }
+        if (window.SIGAAUtilsCarregando) window.SIGAAUtilsCarregando.mostrar();
         esconderFormulario(el, submit);
         submit.click();
       }

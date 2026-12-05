@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SIGAA utils",
-  "version": "1.6.0",
+  "version": "1.7.1",
   "description": "Utilitários para o SIGAA e a Central de Eventos do IFC",
   "permissions": ["notifications"],
   "background": {
@@ -18,6 +18,12 @@
       "js": ["core/alerta-sessao.js"],
       "run_at": "document_start",
       "world": "MAIN"
+    },
+    {
+      "matches": ["https://sig.ifc.edu.br/*"],
+      "css": ["core/carregamento.css"],
+      "js": ["core/carregamento.js"],
+      "run_at": "document_start"
     },
     {
       "matches": ["https://sig.ifc.edu.br/*"],
@@ -54,7 +60,7 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["content/horarios/fotos/*", "content/horarios/index.json"],
+      "resources": ["images/*", "content/horarios/fotos/*", "content/horarios/index.json"],
       "matches": ["https://sig.ifc.edu.br/*"]
     }
   ]

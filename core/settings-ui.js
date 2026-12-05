@@ -234,8 +234,19 @@
     // ---- Botão de engrenagem (estilo em style.css) ----
     const botao = document.createElement('button');
     botao.id = 'button-mode';
-    botao.textContent = '⚙';
     botao.title = 'Configurações';
+    botao.setAttribute('aria-label', 'Configurações');
+
+    // A logo é o próprio botão; sem runtime (teste/ambiente sem extensão) fica o ⚙.
+    if (EXTENSAO && typeof chrome.runtime.getURL === 'function') {
+      const logo = document.createElement('img');
+      logo.className = 'button-mode-logo';
+      logo.src = chrome.runtime.getURL('images/logo.webp');
+      logo.alt = '';
+      botao.appendChild(logo);
+    } else {
+      botao.textContent = '⚙';
+    }
     anexarNoRoot(botao);
 
     // ---- Painel de configurações ----
@@ -271,7 +282,8 @@
     };
 
     document.addEventListener('click', (e) => {
-      if (!painel.contains(e.target) && e.target !== botao) {
+      // botao.contains: o clique pode cair na <img> da logo, não no <button>.
+      if (!painel.contains(e.target) && !botao.contains(e.target)) {
         painel.style.display = 'none';
       }
     });

@@ -68,9 +68,9 @@ O **SIGAA Utils** foi criado justamente para isso: **melhorar e personalizar a e
 
 - **Calendário de avaliações** — as avaliações da página inicial viram um calendário visual dos próximos 30 dias.
 
-- **Destaque de notas, faltas e situação** — boletim colorido, com notas e situação em destaque; a opção "Exibir melhor boletim" na engrenagem liga ou desliga as cores.
+- **Destaque de notas, faltas e situação** — boletim colorido, com notas e situação em destaque; a opção "Exibir melhor boletim" na logo do SIGAAutils liga ou desliga as cores.
 
-- **Login automático** — entre no SIGAA sem digitar usuário e senha.
+- **Login automático** — entre no SIGAA sem digitar usuário e senha. Enquanto a autenticação roda, uma tela de carregamento com a logo cobre o SIGAA e some quando a página abre.
 
 - **Sessão expirada sem popup** — o aviso de sessão expirada do SIGAA não aparece mais; o redirecionamento para o login continua.
 
@@ -84,7 +84,7 @@ O **SIGAA Utils** foi criado justamente para isso: **melhorar e personalizar a e
 
 - **Notas na página inicial** — um chevron `▾` ao lado do Local de cada matéria; ao clicar, aparece o andamento das aulas (Aulas Ministradas/Total e barra de carga horária), um banner de aprovação calculado pela soma das três médias parciais (18 pontos) e a tabela com o mesmo cabeçalho de trimestres do boletim (A1, A2, Nota, Reavaliação e Médias Parciais); clique de novo para fechar.
 
-- **Notas alteradas** — o botão da engrenagem começa como **Salvar notas**; na primeira vez ele guarda as notas de todas as matérias. Depois vira **Verificar notas alteradas** e compara com a última varredura, mostrando acima de "Componente Curricular" quais matérias e notas mudaram (de → para), com todas as notas da matéria num expandir. O painel fica sempre visível com a última varredura e o convite para atualizar; quando há mudanças, a tabela mostra as matérias e notas afetadas. A extensão pergunta se você quer ativar notificações do navegador e, se aceitar, avisa quando a verificação terminar.
+- **Notas alteradas** — o botão de notas do painel começa como **Salvar notas**; na primeira vez ele guarda as notas de todas as matérias. Depois vira **Verificar notas alteradas** e compara com a última varredura, mostrando acima de "Componente Curricular" quais matérias e notas mudaram (de → para), com todas as notas da matéria num expandir. O painel fica sempre visível com a última varredura e o convite para atualizar; quando há mudanças, a tabela mostra as matérias e notas afetadas. A extensão pergunta se você quer ativar notificações do navegador e, se aceitar, avisa quando a verificação terminar.
 
 - **Imagens no Fórum do Curso** — no novo tópico e nas respostas, o campo "Link da imagem" publica a imagem com crédito ao SIGAA Utils. Quem tem a extensão vê a imagem; quem não tem vê o código.
 
@@ -94,7 +94,7 @@ O **SIGAA Utils** foi criado justamente para isso: **melhorar e personalizar a e
 
 - **Home em largura total** — a tabela de matérias e os blocos abaixo ocupam a largura toda da página, sem o vão embaixo de Dados Institucionais; o horário e as "Últimas Atualizações" continuam na coluna da esquerda.
 
-- **Painel lateral na página inicial** — ative na engrenagem para levar os botões do cabeçalho (Módulos, Menu Discente, Abrir Chamado, Alterar senha e SAIR) e o menu do portal (Ensino, Pesquisa, Extensão...) em pastas expansíveis para uma barra fixa à esquerda; o menu do portal sai do topo e o conteúdo desliza para a direita. Arraste a borda direita do painel para ajustar a largura (200 a 340 px). O painel acompanha o modo claro/escuro com as mesmas cores do SIGAA e só aparece na página inicial — na Turma Virtual ele some.
+- **Painel lateral na página inicial** — ative no painel da logo para levar os botões do cabeçalho (Módulos, Menu Discente, Abrir Chamado, Alterar senha e SAIR) e o menu do portal (Ensino, Pesquisa, Extensão...) em pastas expansíveis para uma barra fixa à esquerda; o menu do portal sai do topo e o conteúdo desliza para a direita. Arraste a borda direita do painel para ajustar a largura (200 a 340 px). O painel acompanha o modo claro/escuro com as mesmas cores do SIGAA e só aparece na página inicial — na Turma Virtual ele some.
 
 - **Notícias ocultas quando não há notícias** — o bloco de notícias some quando está vazio.
 
@@ -116,19 +116,26 @@ O **SIGAA Utils** foi criado justamente para isso: **melhorar e personalizar a e
 
 ## Login automático
 
-Na tela de login do SIGAA aparece um botão para salvar suas credenciais. Com a opção "Login Automático" ativada nas configurações, a extensão preenche os dados e entra sozinha — sem digitar nada.
+Na tela de login do SIGAA aparece um botão para salvar suas credenciais. Com a opção "Login Automático" ativada nas configurações, a extensão preenche os dados e entra sozinha — sem digitar nada. Durante a autenticação, uma tela com a logo do SIGAAutils e uma frase de carregamento cobre o SIGAA; a frase varia a cada entrada ("SIGAAutils à caminho...", "SIGAAutils carregando...", "Preparando seu SIGAA..." e "Quase lá...") e a tela some quando a página abre.
 
 Quando a sessão expira, o SIGAA não mostra mais o popup de aviso; a extensão deixa o redirecionamento para o login acontecer.
 
 ## Como usar
 
-Depois de instalada, a extensão fica disponível em todas as páginas do SIGAA. Basta clicar na **engrenagem** no canto superior esquerdo para abrir o painel de configurações e ativar ou ajustar cada recurso. O painel é dividido em **Personalização** (modo escuro, boletim, painel lateral e papel de parede) e **Ferramentas** (login automático, a ferramenta de certificados e a verificação de notas). Todas as preferências ficam salvas automaticamente. No rodapé do painel, o link **Abrir GitHub do projeto** leva ao repositório da extensão.
+Depois de instalada, a extensão fica disponível em todas as páginas do SIGAA. Basta clicar na **logo do SIGAAutils** no canto superior esquerdo para abrir o painel de configurações e ativar ou ajustar cada recurso. O painel é dividido em **Personalização** (modo escuro, boletim, painel lateral e papel de parede) e **Ferramentas** (login automático, a ferramenta de certificados e a verificação de notas). Todas as preferências ficam salvas automaticamente. No rodapé do painel, o link **Abrir GitHub do projeto** leva ao repositório da extensão.
 
 Em **Ferramentas**, o botão **Baixar certificados de eventos** mostra um aviso e, se você confirmar, abre a Central de Eventos e inicia sozinho o download de todos os certificados dos eventos inscritos. Uma tela branca de progresso cobre a página durante o processo: ela mostra os eventos restantes, os certificados encontrados, uma estimativa de tempo, a barra de progresso e a lista dos nomes já encontrados, com a assinatura "Trabalho sendo feito pelo SIGAAutils" no rodapé. No fim, a automação volta para a página inicial dos eventos. Se você não estiver logado, a página de login mostra um aviso e a automação começa sozinha depois do login. Se algum certificado falhar, o ZIP sai com os que deram certo; se o download inteiro não puder continuar, a tela de progresso some, o aviso mostra o erro e a aba não muda de página.
 
-No topo da engrenagem, a opção **Desativar SIGAAutils** desliga a extensão no site inteiro: a página volta a ficar como o SIGAA original e só a engrenagem continua funcionando, com esse único checkbox. A escolha fica salva neste navegador e a página recarrega ao marcar ou desmarcar — para voltar a usar tudo, abra a engrenagem e desmarque a opção.
+No topo do painel, a opção **Desativar SIGAAutils** desliga a extensão no site inteiro: a página volta a ficar como o SIGAA original e só a logo continua funcionando, com esse único checkbox. A escolha fica salva neste navegador e a página recarrega ao marcar ou desmarcar — para voltar a usar tudo, abra o painel pela logo e desmarque a opção.
 
-Em **Ferramentas**, o botão de notas começa como **Salvar notas**: o primeiro clique guarda as notas atuais de todas as matérias; os seguintes já aparecem como **Verificar notas alteradas** e comparam com a última varredura. O botão pede confirmação (o texto muda entre salvar e verificar), pergunta se você quer ativar notificações do navegador (até você aceitar) e pode ser usado em qualquer página do SIGAA — a extensão vai para a home e faz a varredura. O painel **Notas alteradas** fica sempre acima de "Componente Curricular" e mostra a última varredura; quando há mudanças, ele mostra as matérias e notas que mudaram, com todas as notas da matéria no expandir. Abaixo do painel fica o convite: "Vá na engrenagem ⚙ e clique em Verificar notas alteradas para ver novos resultados."
+Em **Ferramentas**, o botão de notas começa como **Salvar notas**: o primeiro clique guarda as notas atuais de todas as matérias; os seguintes já aparecem como **Verificar notas alteradas** e comparam com a última varredura. O botão pede confirmação (o texto muda entre salvar e verificar), pergunta se você quer ativar notificações do navegador (até você aceitar) e pode ser usado em qualquer página do SIGAA — a extensão vai para a home e faz a varredura. O painel **Notas alteradas** fica sempre acima de "Componente Curricular" e mostra a última varredura; quando há mudanças, ele mostra as matérias e notas que mudaram, com todas as notas da matéria no expandir. Abaixo do painel fica o convite: "Vá na logo do SIGAAutils (canto superior esquerdo) e clique em Verificar notas alteradas para ver novos resultados."
+
+## Novidades da versão 1.7.1
+
+- **A logo virou o botão de configurações** — no lugar da engrenagem, a logo do SIGAAutils abre o painel de configurações e mantém as cores originais no modo escuro.
+- **Tela de carregamento no login automático** — enquanto o SIGAA autentica, a logo gira 90° a cada 2 segundos, a frase muda a cada entrada e a tela some quando a página abre.
+
+O histórico completo, versão por versão, está no [changelog do site](https://sigaautils.pages.dev/changelog).
 
 ## Contribuindo
 

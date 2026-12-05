@@ -3,13 +3,31 @@
 	top: 10px;
 	left: 10px;
 	z-index: 999999;
-	width: 32px;
-	height: 32px;
+	width: 34px;
+	height: 34px;
 	padding: 0;
 	cursor: pointer;
-	border-radius: 50%;
-	border: 2px solid black;
+	border: none;
+	border-radius: 9px;
+	background: transparent;
 	font-size: 16px;
+	transition: transform 0.15s ease, filter 0.15s ease;
+	filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
+#button-mode:hover {
+	transform: translateY(-1px) scale(1.05);
+	filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3)) brightness(1.06);
+}
+
+#button-mode:active {
+	transform: translateY(0) scale(0.98);
+}
+
+#button-mode .button-mode-logo {
+	display: block;
+	width: 100%;
+	height: 100%;
 }
 
 /* A camada do papel de parede pinta atrás do body — libera o fundo p/ ela aparecer */

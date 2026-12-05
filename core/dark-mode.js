@@ -3,8 +3,9 @@
    Injeta um <style id="my-dark-mode"> que aplica
    filter: invert(1) hue-rotate(180deg) no body (não em
    html > *: botão, painel e camadas vivem fora do body
-   filtrado) e regras próprias de tema escuro para esses
-   elementos. Estado salvo em sigaa_utils_modo_escuro.
+   filtrado) e regras próprias de tema escuro para o painel
+   e o toast. A logo do botão mantém as cores naturais.
+   Estado salvo em sigaa_utils_modo_escuro.
    Registrado no manifest.json. Expõe SIGAAUtils.setDarkMode
    e SIGAAUtils.isDarkMode (usados pelo settings-ui.js).
    ========================================================= */
@@ -28,11 +29,13 @@
           filter: invert(1) hue-rotate(180deg) !important;
       }
 
-      img,
-      video,
-      picture,
-      canvas,
-      svg {
+      /* Só re-inverte as mídias dentro do body: a logo do botão e o canvas do
+         fogo ficam fora dele e precisam manter as cores naturais. */
+      body img,
+      body video,
+      body picture,
+      body canvas,
+      body svg {
           filter: invert(1) hue-rotate(180deg) !important;
       }
 
@@ -42,8 +45,8 @@
           filter: invert(1) hue-rotate(180deg) !important;
       }
 
-      /* Painel, botão e toast vivem fora do body filtrado — estiliza para o escuro */
-      #button-mode,
+      /* Painel e toast vivem fora do body filtrado — estiliza para o escuro.
+         O botão usa a logo e mantém o fundo transparente. */
       #settings-panel,
       #update-toast {
           background: #222 !important;

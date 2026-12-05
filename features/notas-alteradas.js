@@ -269,7 +269,6 @@
       '#sigaa-notas-alteradas .na-erro { margin-top: 4px; font-size: 11.5px; color: #92400e; }',
       '#sigaa-notas-alteradas .na-msg { margin-top: 10px; padding-top: 8px; border-top: 1px solid #e5eaf1; font-size: 12px; color: #555; }',
       '#sigaa-notas-alteradas .na-msg strong { color: #15428b; }',
-      '#sigaa-notas-alteradas .na-engrenagem { font-size: 14px; }',
       '#sigaa-notas-scan-status { position: fixed; left: 16px; bottom: 16px; z-index: 2147483647; width: min(360px, 90vw); padding: 10px 12px; border-radius: 8px; background: #1f4e79; color: #fff; font: 12.5px/1.4 system-ui, -apple-system, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.25); }',
       '#sigaa-notas-scan-status .na-status-track { height: 6px; margin-top: 7px; border-radius: 999px; background: rgba(255,255,255,.25); overflow: hidden; }',
       '#sigaa-notas-scan-status .na-status-fill { height: 100%; width: 0; border-radius: 999px; background: #8bb8e8; transition: width .2s ease; }',
@@ -304,9 +303,7 @@
 
   function mensagemCta(comBase) {
     const msg = el('div', 'na-msg');
-    msg.appendChild(document.createTextNode('Vá na engrenagem '));
-    msg.appendChild(el('span', 'na-engrenagem', '⚙'));
-    msg.appendChild(document.createTextNode(' e clique em '));
+    msg.appendChild(document.createTextNode('Vá na logo do SIGAAutils (canto superior esquerdo) e clique em '));
     msg.appendChild(el('strong', null, comBase ? 'Verificar notas alteradas' : 'Salvar notas'));
     msg.appendChild(document.createTextNode(
       comBase ? ' para ver novos resultados.' : ' para criar a primeira varredura.'
