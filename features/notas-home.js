@@ -12,13 +12,15 @@
 (function () {
   'use strict';
 
+  // Interruptor geral (checkbox da engrenagem): desativado, nenhum módulo roda.
+  try { if (localStorage.getItem('sigaa_utils_desativado') === 'true') return; } catch (e) { /* sem localStorage */ }
+
   // Um POST por vez: o POST1 muda a "turma selecionada" da sessão
   // no servidor; flows paralelos misturariam as respostas.
   // ponytail: fila global simples; se um flow travar, o próximo
   // espera — aceitável, são 16 matérias no máximo.
   let fila = Promise.resolve();
   const cache = new Map(); // frontEndIdTurma -> resultado (2º ciclo não refaz os POSTs)
-  let viewStatePost1 = ''; // ViewState devolvido pelo último POST 1 (reuso no lote)
 
   function extrairMapaOnclick(form) {
     const a = form.querySelector('a');
@@ -65,16 +67,15 @@
       const nome = inp.getAttribute('name');
       if (nome) params[nome] = inp.getAttribute('value') || '';
     });
-    // O lote reusa o mesmo form; o ViewState da home pode ser consumido no
-    // primeiro POST. Usa o token devolvido pelo POST 1 anterior quando houver.
-    const usouViewState = !!viewStatePost1;
-    if (viewStatePost1) params['javax.faces.ViewState'] = viewStatePost1;
+    // Cada form carrega o ViewState da home. Não reaproveite o token devolvido
+    // por outro fluxo: ele pertence à view da Turma Virtual da matéria anterior
+    // e o servidor a restaura, devolvendo as notas erradas — e com link
+    // "Ver Notas", então o erro passa silencioso (notas duplicadas).
     return postForm(action, params)
       .then((html1) => {
         const doc1 = new DOMParser().parseFromString(html1, 'text/html');
         const vs1 = doc1.querySelector('input[name="javax.faces.ViewState"]');
         if (!vs1) throw { motivo: 'viewstate_nao_encontrado' };
-        viewStatePost1 = vs1.getAttribute('value') || '';
         const andamento = parsearAndamento(doc1);
         const links = Array.from(doc1.querySelectorAll('a'));
         const verNotas = links.find((l) => /Ver\s+Notas/i.test(l.textContent || ''));
@@ -91,16 +92,7 @@
         return postForm('/sigaa/ava/index.jsf', params2)
           .then((html2) => ({ ok: true, html: html2, andamento }));
       })
-      .catch((e) => {
-        const motivo = (e && e.motivo) || 'fetch_erro';
-        if (motivo === 'ver_notas_nao_encontrado' && usouViewState) {
-          // O token do POST 1 anterior não serve para esta turma: volta ao
-          // ViewState da página e tenta uma vez.
-          viewStatePost1 = '';
-          return buscarNotas(form);
-        }
-        return { ok: false, motivo };
-      });
+      .catch((e) => ({ ok: false, motivo: (e && e.motivo) || 'fetch_erro' }));
   }
 
   function parsearTabelaNotas(doc) {
