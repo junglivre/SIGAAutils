@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SIGAA utils",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Utilitários para o SIGAA e a Central de Eventos do IFC",
   "permissions": ["notifications"],
   "background": {
