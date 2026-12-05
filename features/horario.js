@@ -10,6 +10,9 @@
    manifest para as imagens e o índice.
    ========================================================= */
 (() => {
+  // Interruptor geral (checkbox da engrenagem): desativado, nenhum módulo roda.
+  try { if (localStorage.getItem('sigaa_utils_desativado') === 'true') return; } catch (e) { /* sem localStorage */ }
+
   const ALVO = document.getElementById('noticias-portal');
   if (!ALVO || document.getElementById('horario-portal')) return;
 

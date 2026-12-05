@@ -9,6 +9,11 @@
   },
   "content_scripts": [
     {
+      "matches": ["https://sig.ifc.edu.br/*"],
+      "js": ["core/interruptor.js"],
+      "run_at": "document_start"
+    },
+    {
       "matches": ["https://sig.ifc.edu.br/sigaa/expirada.jsp*"],
       "js": ["core/alerta-sessao.js"],
       "run_at": "document_start",

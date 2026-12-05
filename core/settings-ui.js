@@ -20,15 +20,17 @@
   const LS_LOGIN_AUTO = 'sigaa_utils_login_auto';
   const LS_MELHOR_BOLETIM = 'sigaa_utils_melhor_boletim';
   const LS_PAINEL_HOME = 'sigaa_utils_painel_home';
+  const LS_DESATIVADO = 'sigaa_utils_desativado';
   const CLASSE_BOLETIM = 'sigaa-melhor-boletim';
   const URL_EVENTOS = 'https://centraldeeventos.ifc.edu.br/participante/certificates/?sigaa-utils-baixar-todos=1#sigaa-utils-baixar-todos';
+  const URL_GITHUB = 'https://github.com/zebedelu/SIGAAutils';
   const CHAVE_NOTAS_BASE = 'sigaa_utils_notas_base';
   const CHAVE_NOTAS_NOTIF = 'sigaa_utils_notas_notif';
   const CHAVE_NOTAS_SCAN = 'sigaa_utils_notas_scan';
   const CAMINHO_HOME_NOTAS = '/sigaa/portais/discente/discente.jsf';
   const S = window.SIGAAUtils; // objeto compartilhado entre os módulos
 
-  // O app Tauri fornece um shim de chrome.runtime sem id; só a extensão tem id.
+  // chrome.runtime.id só existe quando a extensão está carregada de fato.
   const EXTENSAO = (() => {
     try {
       return !!(typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id);
@@ -83,6 +85,13 @@
     if (typeof document.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
       document.dispatchEvent(new CustomEvent('sigaa-utils-painel-home', { detail: { ativo: !!ativo } }));
     }
+  }
+
+  // Interruptor geral: com a chave ligada os módulos saem antes de tocar no
+  // site (core/interruptor.js + guard em cada módulo). Só o ⚙ e o próprio
+  // checkbox ficam; desmarcar recarrega a página com tudo de volta.
+  function isDesativado() {
+    try { return localStorage.getItem(LS_DESATIVADO) === 'true'; } catch (e) { return false; }
   }
 
   window.SIGAAUtils = window.SIGAAUtils || {};
@@ -157,6 +166,31 @@
     return botao;
   }
 
+  // Link do repositório no rodapé do painel: logo do GitHub + texto.
+  function criarLinkGithub() {
+    const link = document.createElement('a');
+    link.className = 'settings-github';
+    link.href = URL_GITHUB;
+    link.target = '_blank';
+    link.rel = 'noopener';
+
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    svg.setAttribute('class', 'settings-github-icon');
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z');
+    svg.appendChild(path);
+
+    const label = document.createElement('span');
+    label.textContent = 'Abrir GitHub do projeto';
+
+    link.appendChild(svg);
+    link.appendChild(label);
+    return link;
+  }
+
   function lerBaseNotas() {
     try {
       const bruto = localStorage.getItem(CHAVE_NOTAS_BASE);
@@ -209,6 +243,42 @@
     painel.id = 'settings-panel';
     painel.style.display = 'none';
     anexarNoRoot(painel);
+
+    // ---- Interruptor geral: primeiro item (e o único com tudo desligado) ----
+    const labelDesativar = document.createElement('label');
+    labelDesativar.className = 'settings-item';
+    const checkDesativar = document.createElement('input');
+    checkDesativar.type = 'checkbox';
+    checkDesativar.checked = isDesativado();
+    const spanDesativar = document.createElement('span');
+    spanDesativar.textContent = 'Desativar SIGAAutils';
+    labelDesativar.appendChild(checkDesativar);
+    labelDesativar.appendChild(spanDesativar);
+    painel.appendChild(labelDesativar);
+
+    // Grava e recarrega: aplicar (ou desfazer) sem sobras exige página nova.
+    checkDesativar.onchange = () => {
+      try { localStorage.setItem(LS_DESATIVADO, checkDesativar.checked ? 'true' : 'false'); } catch (e) { /* sem localStorage */ }
+      window.location.reload();
+    };
+
+    // ---- Abrir/fechar o painel (vale também no modo desativado) ----
+    let atualizarRotulo = () => {}; // só o modo ativo troca o rótulo do botão de notas
+    botao.onclick = () => {
+      const abrindo = painel.style.display === 'none';
+      painel.style.display = abrindo ? '' : 'none';
+      if (abrindo) atualizarRotulo();
+    };
+
+    document.addEventListener('click', (e) => {
+      if (!painel.contains(e.target) && e.target !== botao) {
+        painel.style.display = 'none';
+      }
+    });
+
+    // Desativado: nada abaixo faz sentido — só o interruptor fica disponível.
+    if (isDesativado()) return;
+
     painel.appendChild(criarTituloSecao('Personalização'));
 
     // Opção: Alterar Modo Escuro/Claro (checkbox mostra o estado ativo)
@@ -315,8 +385,8 @@
       localStorage.setItem(LS_LOGIN_AUTO, checkLogin.checked ? 'true' : 'false');
     };
 
-    // Ferramenta: baixar todos os certificados dos eventos (só na extensão;
-    // o app Tauri não tem content script no host dos eventos).
+    // Ferramenta: baixar todos os certificados dos eventos (só quando o
+    // content script roda no host da Central de Eventos).
     if (EXTENSAO) {
       const botaoEventos = criarBotaoFerramenta('Baixar certificados de eventos', 'diploma', 'certificados');
       botaoEventos.onclick = () => {
@@ -365,12 +435,16 @@
     };
     painel.appendChild(botaoNotas);
 
+    // Rodapé: link para o repositório do projeto.
+    painel.appendChild(criarLinkGithub());
+
     function atualizarRotuloNotas() {
       if (!botaoNotas.__rotulo) return;
       botaoNotas.__rotulo.textContent = temBaseNotas() ? 'Verificar notas alteradas' : 'Salvar notas';
     }
     document.addEventListener('sigaa-utils-notas-atualizadas', atualizarRotuloNotas);
     atualizarRotuloNotas();
+    atualizarRotulo = atualizarRotuloNotas;
 
     // ---- Comportamento do papel de parede ----
     function mostrarInput(visible) {
@@ -427,19 +501,6 @@
     inputUrl.addEventListener('blur', tratarUrl); // salva mesmo sem Enter
     inputUrl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') tratarUrl();
-    });
-
-    // ---- Abrir/fechar o painel ----
-    botao.onclick = () => {
-      const abrindo = painel.style.display === 'none';
-      painel.style.display = abrindo ? '' : 'none';
-      if (abrindo) atualizarRotuloNotas();
-    };
-
-    document.addEventListener('click', (e) => {
-      if (!painel.contains(e.target) && e.target !== botao) {
-        painel.style.display = 'none';
-      }
     });
 
     // ---- Brilho que segue o mouse (efeito do style.css) ----

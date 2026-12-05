@@ -11,6 +11,9 @@
 (function () {
   'use strict';
 
+  // Interruptor geral (checkbox da engrenagem): desativado, nenhum módulo roda.
+  try { if (localStorage.getItem('sigaa_utils_desativado') === 'true') return; } catch (e) { /* sem localStorage */ }
+
   const STYLE_ID = 'my-dark-mode';
   const LS_DARK = 'sigaa_utils_modo_escuro';
 
@@ -78,6 +81,14 @@
       #settings-panel .settings-action-icon {
           filter: none !important;
           color: #8bb8e8 !important;
+      }
+      #settings-panel .settings-github {
+          color: #fff !important;
+          border-top-color: #444 !important;
+      }
+      #settings-panel .settings-github-icon {
+          filter: none !important;
+          fill: #fff !important;
       }
       #settings-panel .url-input {
           background: #1b1b1b !important;

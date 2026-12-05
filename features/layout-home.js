@@ -15,6 +15,9 @@
 (function () {
   'use strict';
 
+  // Interruptor geral (checkbox da engrenagem): desativado, nenhum módulo roda.
+  try { if (localStorage.getItem('sigaa_utils_desativado') === 'true') return; } catch (e) { /* sem localStorage */ }
+
   function init() {
     if (!/\/portais\/discente\/discente\.jsf$/.test(location.pathname)) return;
     if (document.getElementById('sigaa-full')) return;

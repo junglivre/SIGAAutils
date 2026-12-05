@@ -17,6 +17,9 @@
 (function () {
   'use strict';
 
+  // Interruptor geral (checkbox da engrenagem): desativado, nenhum módulo roda.
+  try { if (localStorage.getItem('sigaa_utils_desativado') === 'true') return; } catch (e) { /* sem localStorage */ }
+
   var ROOT_CLASS = 'sigaa-turma-dashboard';
   var STYLE_ID = 'sigaa-turma-dashboard-css';
   var BRAND_ID = 'sigaa-turma-brand';

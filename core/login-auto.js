@@ -10,6 +10,9 @@
 (function () {
   'use strict';
 
+  // Interruptor geral (checkbox da engrenagem): desativado, nenhum módulo roda.
+  try { if (localStorage.getItem('sigaa_utils_desativado') === 'true') return; } catch (e) { /* sem localStorage */ }
+
   const LS_USER = 'sigaa_utils_login_user';
   const LS_SENHA = 'sigaa_utils_login_senha';
   const ROTULO = 'Salvar credenciais para login automático';

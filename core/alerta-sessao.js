@@ -12,6 +12,9 @@
 (function () {
   'use strict';
 
+  // Interruptor geral (checkbox da engrenagem): desativado, nenhum módulo roda.
+  try { if (localStorage.getItem('sigaa_utils_desativado') === 'true') return; } catch (e) { /* sem localStorage */ }
+
   const original = window.alert;
   window.alert = function (msg) {
     if (typeof msg === 'string' && /sess[aã]o foi expirada/i.test(msg) && /autenticar-se novamente/i.test(msg)) {

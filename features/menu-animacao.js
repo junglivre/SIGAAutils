@@ -12,6 +12,9 @@
 (function () {
   'use strict';
 
+  // Interruptor geral (checkbox da engrenagem): desativado, nenhum módulo roda.
+  try { if (localStorage.getItem('sigaa_utils_desativado') === 'true') return; } catch (e) { /* sem localStorage */ }
+
   // 1. BLINDAGEM CONTRA ERROS DO JSCOOKMENU (a cura para o erro ao passar rápido)
   // Interceptamos as funções originais e as envolvemos em um try-catch.
   // Se a biblioteca antiga falhar internamente por causa da velocidade do mouse,

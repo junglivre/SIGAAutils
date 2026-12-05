@@ -27,6 +27,9 @@
 (function () {
   'use strict';
 
+  // Interruptor geral (checkbox da engrenagem): desativado, nenhum módulo roda.
+  try { if (localStorage.getItem('sigaa_utils_desativado') === 'true') return; } catch (e) { /* sem localStorage */ }
+
   const SELETOR = 'a.downloadCertificado';
   const CAMINHO_PDF = '/documentos/Imprimir_v1/';
   const CHAVE = 'sigaa_utils_certificados_eventos';

@@ -112,6 +112,31 @@ body.wallpaper-active {
 	color: #2e6da4;
 }
 
+/* Link do repositório no rodapé do painel */
+.settings-github {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 12px;
+	padding-top: 10px;
+	border-top: 1px solid #d5dde7;
+	color: #1f4e79;
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.settings-github:hover {
+	text-decoration: underline;
+}
+
+.settings-github-icon {
+	flex: 0 0 auto;
+	width: 18px;
+	height: 18px;
+	fill: #1f2328;
+}
+
 .url-input {
 	margin-top: 8px;
 	padding: 6px 8px;
@@ -132,34 +157,34 @@ body.wallpaper-active {
 	padding-left: 24px;
 }
 
-.descricao > * {
+html.sigaa-utils-ativo .descricao > * {
 	font-size: 150%;
 	padding: 15px;
 }
 
-td.info {
+html.sigaa-utils-ativo td.info {
 	text-align: right !important;
 	font-size: 150% !important;
 }
-.info > center {
+html.sigaa-utils-ativo .info > center {
 	display: none;
 }
-th[width="15%"] {
+html.sigaa-utils-ativo th[width="15%"] {
 	display: none;
 }
-th:nth-child(2) {
+html.sigaa-utils-ativo th:nth-child(2) {
 	text-align: right !important;
 }
-.foto img {
+html.sigaa-utils-ativo .foto img {
 	aspect-ratio: 1/1 !important;
 	border-radius: 100%;
 	height: auto !important;
 }
 
-#menu-usuario li {
+html.sigaa-utils-ativo #menu-usuario li {
 	width: 49% !important;
 }
-.nota {
+html.sigaa-utils-ativo .nota {
 	font-weight: bolder;
 }
 
@@ -234,7 +259,7 @@ html.sigaa-melhor-boletim .nota {
 	color: #000;
 }
 
-#agenda-docente {
+html.sigaa-utils-ativo #agenda-docente {
 	max-width: 760px;
 	margin: 24px auto;
 	padding: 20px;
@@ -253,7 +278,7 @@ html.sigaa-melhor-boletim .nota {
 	box-sizing: border-box;
 }
 
-#agenda-docente h4 {
+html.sigaa-utils-ativo #agenda-docente h4 {
 	margin: 0 0 16px;
 	padding-bottom: 12px;
 	font-size: 18px;
@@ -262,12 +287,12 @@ html.sigaa-melhor-boletim .nota {
 	border-bottom: 1px solid #e5e7eb;
 }
 
-#agenda-docente table {
+html.sigaa-utils-ativo #agenda-docente table {
 	width: 100%;
 	border-collapse: collapse;
 }
 
-#agenda-docente td {
+html.sigaa-utils-ativo #agenda-docente td {
 	padding: 10px 12px;
 	font-size: 14px;
 	line-height: 1.5;
@@ -275,31 +300,31 @@ html.sigaa-melhor-boletim .nota {
 	border-bottom: 1px solid #f1f2f4;
 }
 
-#agenda-docente td:first-child {
+html.sigaa-utils-ativo #agenda-docente td:first-child {
 	width: 140px;
 	min-width: 120px;
 	color: #4b5563;
 	font-weight: 600;
 }
 
-#agenda-docente td:last-child {
+html.sigaa-utils-ativo #agenda-docente td:last-child {
 	word-break: break-word;
 }
 
-#agenda-docente tbody tr:not(:last-child):nth-child(even) {
+html.sigaa-utils-ativo #agenda-docente tbody tr:not(:last-child):nth-child(even) {
 	background-color: #fafafa;
 }
 
-#agenda-docente tbody tr:not(:last-child):hover {
+html.sigaa-utils-ativo #agenda-docente tbody tr:not(:last-child):hover {
 	background-color: #f4f6f8;
 }
 
-#agenda-docente tr:last-child td {
+html.sigaa-utils-ativo #agenda-docente tr:last-child td {
 	border-bottom: none;
 }
 
 /* Reduz o impacto da última linha vazia do seu HTML */
-#agenda-docente td[colspan="2"] {
+html.sigaa-utils-ativo #agenda-docente td[colspan="2"] {
 	padding: 0;
 	border: 0;
 	line-height: 0;
@@ -310,22 +335,22 @@ html.sigaa-melhor-boletim .nota {
 }
 
 @media (max-width: 640px) {
-	#agenda-docente {
+	html.sigaa-utils-ativo #agenda-docente {
 		margin: 12px;
 		padding: 16px;
 	}
 
-	#agenda-docente td {
+	html.sigaa-utils-ativo #agenda-docente td {
 		padding: 9px 8px;
 	}
 
-	#agenda-docente td:first-child {
+	html.sigaa-utils-ativo #agenda-docente td:first-child {
 		width: 110px;
 		min-width: 100px;
 	}
 }
 
-#relatorio-paisagem-container {
+html.sigaa-utils-ativo #relatorio-paisagem-container {
 	th, td {
 		padding: 8px 4px !important;
 	}

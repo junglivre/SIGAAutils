@@ -12,6 +12,9 @@
 (() => {
   'use strict';
 
+  // Interruptor geral (checkbox da engrenagem): desativado, nenhum módulo roda.
+  try { if (localStorage.getItem('sigaa_utils_desativado') === 'true') return; } catch (e) { /* sem localStorage */ }
+
   // Este módulo roda antes do layout-home.js: as datas ainda estão no
   // #turmas-portal. Ler também o #turmas-lista cobre a ordem inversa
   // (ou uma segunda execução) depois do split.

@@ -11,6 +11,9 @@
 (function () {
   'use strict';
 
+  // Interruptor geral (checkbox da engrenagem): desativado, nenhum módulo roda.
+  try { if (localStorage.getItem('sigaa_utils_desativado') === 'true') return; } catch (e) { /* sem localStorage */ }
+
   const DESCRICAO = 'Imagem exibida pelo SIGAA Utils: github.com/zebedelu/SIGAAutils';
   const RE_ANGLE = /<!\s*\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*>/i;
   const RE_TAG = /<sigaautils>\s*!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)\s*<\/sigaautils>/i;
