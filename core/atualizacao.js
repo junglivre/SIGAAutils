@@ -7,19 +7,24 @@
    throttled (no máximo 1x por hora) por causa do limite de
    requisições do raw.githubusercontent; o toast reaparece a
    cada 10 minutos — fechar só agenda a próxima exibição,
-   incentivando o usuário a atualizar. Toast é filho do
-   document.documentElement (mesma regra do botão/painel: o
+   incentivando o usuário a atualizar. Sem versão local
+   legível (contexto da extensão invalidado) o módulo não
+   avisa: comparar com um fallback defasado mostrava toast
+   de "atualização" em quem já estava na última versão.
+   Toast é filho do document.documentElement (mesma regra do botão/painel: o
    filter do modo escuro no body quebraria o position: fixed).
    Registrado no manifest.json.
    ========================================================= */
 (function () {
   'use strict';
 
+  // Interruptor geral (checkbox da engrenagem): desativado, nenhum módulo roda.
+  try { if (localStorage.getItem('sigaa_utils_desativado') === 'true') return; } catch (e) { /* sem localStorage */ }
+
   // >>> CONFIGURE AQUI: repositório onde o arquivo de versão vive. <<<
   // versao.txt contém só o número, ex: "1.2.0"
   const RAW_URL = 'https://raw.githubusercontent.com/zebedelu/SIGAAutils/refs/heads/master/versao.txt';
   const REPO_URL = 'https://github.com/zebedelu/SIGAAutils';
-  const VERSAO_LOCAL_FALLBACK = '1.3.0'; // só se chrome.runtime estiver ausente
 
   const TOAST_ID = 'update-toast';
   const INTERVALO_EXIBICAO_MS = 10 * 60 * 1000; // 10 min entre exibições
@@ -30,12 +35,15 @@
   const LS_PROXIMA = 'sigaa_utils_upd_proxima_exibicao'; // ms da próxima exibição
   const LS_FETCH_EM = 'sigaa_utils_upd_fetch_em'; // ms do último fetch
 
-  // Versão instalada vem do manifest (evita duplicar constante).
+  // Versão instalada vem do manifest (evita duplicar constante). Sem runtime
+  // válido (contexto invalidado depois de recarregar a extensão com a página
+  // aberta, ou app sem o shim do chrome.runtime) a versão local é desconhecida:
+  // devolve null e nenhum aviso aparece, em vez de inventar uma versão antiga.
   function getVersaoLocal() {
     try {
-      return chrome.runtime.getManifest().version;
+      return chrome.runtime.getManifest().version || null;
     } catch (e) {
-      return VERSAO_LOCAL_FALLBACK;
+      return null;
     }
   }
 
