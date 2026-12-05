@@ -29,6 +29,8 @@ Teste real: `chrome://extensions` → modo desenvolvedor → "Carregar sem compa
 
 Regenerar horários (Windows): `tools\horarios\fatiar.bat` instala `pymupdf`/`pillow` se preciso, lê `tools/horarios/horarios_academicos.pdf` e regrava `content/horarios/fotos/*.webp` + `index.json`. Manual: `python tools/horarios/fatiar_horarios.py <pdf> [--escala 2.5]`.
 
+Atualizar a extensão instalada (Windows): `atualizar.bat` roda com dois cliques. Acha a pasta carregada "sem compactação" nesta ordem: pasta do próprio script com `manifest.json`, caminho salvo em `%LOCALAPPDATA%\SIGAAutils\caminho.txt`, registro dos navegadores Chromium (`location: 4`) e pasta arrastada em cima do `.bat`. Compara o `version` do `manifest.json` local com o `versao.txt` remoto e, se houver novidade, roda `git pull --ff-only` (pasta com `.git`) ou baixa o ZIP do `master` e sobrescreve com `robocopy /E`. `-f`/`-force`/`--forcar` força; o script termina lembrando de recarregar o cartão em `chrome://extensions` e, se o `robocopy` falhar, pede para fechar o navegador.
+
 Publicar versão: subir `version` em `manifest.json` **e** o número em `versao.txt` na raiz (o `RAW_URL` do toast aponta para o branch `master`). A versão instalada vem de `chrome.runtime.getManifest().version`; não duplicar no código.
 
 ## Layout e wiring

@@ -12,6 +12,7 @@
 
 <p align="center">
   <a href="#como-instalar">Como instalar</a> ·
+  <a href="#como-atualizar">Como atualizar</a> ·
   <a href="#sobre">Sobre</a> ·
   <a href="#funcionalidades">Funcionalidades</a> ·
   <a href="#demonstração">Demonstração</a> ·
@@ -34,6 +35,22 @@
 5. **Pronto** — acesse o [SIGAA do IFC](https://sig.ifc.edu.br) e aproveite.
 
 > **Dica:** depois de baixar uma versão nova da extensão, volte ao gerenciador e clique no botão de recarregar (🔄) do cartão do SIGAA Utils para aplicar as mudanças.
+
+## Como atualizar
+
+O `atualizar.bat` é o caminho mais rápido para pegar uma versão nova no Windows, em dois cliques. Ele faz três coisas:
+
+1. **Encontra a pasta da extensão** que está carregada no navegador. Procura, nesta ordem: a pasta onde o próprio `.bat` está, o último caminho usado, o registro do Chrome, Edge, Brave, Opera ou Vivaldi (é ali que o "Carregar sem compactação" aponta) e, por fim, uma pasta arrastada em cima do arquivo.
+2. **Compara as versões** — lê o `manifest.json` da pasta instalada e o `versao.txt` do repositório. Se você já está na última, ele avisa e não encosta em nada.
+3. **Atualiza** — numa pasta clonada com Git, roda `git pull --ff-only`; numa pasta baixada como ZIP, baixa o ZIP do `master` e sobrescreve os arquivos.
+
+### Como usar
+
+1. Dê dois cliques em `atualizar.bat`. Se ele listar mais de uma pasta com o SIGAA utils, responda o número da que está carregada no navegador.
+2. Se ele não achar a pasta sozinho, arraste a pasta da extensão (ou o `manifest.json` dela) em cima do `atualizar.bat`.
+3. No fim, abra `chrome://extensions`, clique na setinha circular (**Recarregar**) no cartão do SIGAA utils e dê F5 na aba do SIGAA. Sem isso o navegador continua rodando o código antigo que já estava em memória.
+
+Se a cópia dos arquivos falhar, feche o navegador e rode de novo. Para forçar a atualização mesmo quando a versão do repositório for igual à instalada, use `atualizar.bat -f` (ou `-force` / `--forcar`).
 
 ## Sobre
 
