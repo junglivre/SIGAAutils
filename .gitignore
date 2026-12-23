@@ -14,3 +14,6 @@ desktop.ini
 .slim/deepwork/
 .playwright-mcp/
 .opencode/
+
+# Pacote gerado por tools/release/empacotar.sh
+dist/

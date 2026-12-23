@@ -1,0 +1,67 @@
+name: Release
+
+# Tag vX.Y.Z publica a release com o zip.
+# Rodar à mão (Actions > Release > Run workflow) só gera o pacote, sem publicar.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  empacotar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Conferir versão
+        run: |
+          manifest=$(python3 -c 'import json; print(json.load(open("manifest.json"))["version"])')
+          arquivo=$(tr -d '[:space:]' < versao.txt)
+          if [ "$manifest" != "$arquivo" ]; then
+            echo "::error::manifest.json ($manifest) e versao.txt ($arquivo) diferentes"; exit 1
+          fi
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$manifest" ]; then
+            echo "::error::tag $GITHUB_REF_NAME não bate com a versão $manifest"; exit 1
+          fi
+
+      - name: Empacotar
+        run: |
+          tools/release/empacotar.sh
+          (cd dist && sha256sum -- *.zip > SHA256SUMS.txt)
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pacote
+          path: dist/
+          if-no-files-found: error
+
+  publicar:
+    if: github.ref_type == 'tag'
+    needs: empacotar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # as notas listam os commits desde a versão anterior
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pacote
+          path: dist
+
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tools/release/notas.sh "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notas.md"
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file "$RUNNER_TEMP/notas.md" \
+            --title "SIGAA Utils $GITHUB_REF_NAME"
