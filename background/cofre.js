@@ -63,7 +63,7 @@
         await salvarLogin(msg.usuario, msg.senha);
         return { ok: true };
       case 'ler-login':
-        if (!/\/verTelaLogin/.test(url.pathname)) return { ok: false };
+        if (!/^\/sigaa\/(verTelaLogin|logar)\.do/.test(url.pathname)) return { ok: false };
         return { ok: true, login: await lerLogin() };
       case 'apagar-login':
         await apagar('login');

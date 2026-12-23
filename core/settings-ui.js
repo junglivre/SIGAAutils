@@ -89,11 +89,11 @@
     return localStorage.getItem(LS_LOGIN_AUTO) === 'true';
   }
 
-  // Desligar apaga as credenciais do cofre (core/login-auto.js).
+  // Quem liga e desliga é a caixa da tela de login (core/login-auto.js);
+  // desligar apaga as credenciais do cofre.
   function setLoginAuto(ativo) {
     localStorage.setItem(LS_LOGIN_AUTO, ativo ? 'true' : 'false');
     if (!ativo && S.apagarLogin) S.apagarLogin();
-    document.dispatchEvent(new CustomEvent('sigaa-utils-login-auto'));
   }
 
   // Padrão ligado: preserva o comportamento de quem já usa a extensão.
@@ -445,12 +445,6 @@
 
   function abaFerramentas(aoAbrir) {
     const aba = criar('div');
-
-    const login = criarInterruptor('Login automático',
-      'Salve usuário e senha na tela de login. Ficam cifrados na extensão; desligar apaga os dois.',
-      getLoginAuto(), setLoginAuto);
-    document.addEventListener('sigaa-utils-login-auto', () => { login.check.checked = getLoginAuto(); });
-    aba.appendChild(login);
 
     // Ferramenta: baixar todos os certificados dos eventos (só quando o
     // content script roda no host da Central de Eventos).

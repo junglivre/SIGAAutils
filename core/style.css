@@ -71,11 +71,13 @@ html.sigaa-melhor-boletim .nota {
 	color: var(--sigaa-nota-cor) !important;
 }
 
-/* Botão de salvar credenciais na tela de login (login-auto.js) */
-.login-auto-btn {
-	margin-left: 8px;
-	cursor: pointer;
-}
+/* Tela de login (login-auto.js): caixa de salvar e pergunta após sair */
+.login-auto-salvar { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.login-auto-salvar input { margin: 0; accent-color: var(--su-acento); }
+#login-auto-pergunta { padding: 14px; text-align: center; }
+html.sigaa-tema #login-auto-pergunta { background: var(--su-sup); border: solid var(--su-borda); border-width: 0 1px; }
+#login-auto-pergunta p { margin: 0 0 10px; }
+.login-auto-btn { cursor: pointer; }
 
 .login-auto-msg {
 	font-weight: bold;
