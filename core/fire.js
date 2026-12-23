@@ -1,18 +1,10 @@
 /* =========================================================
-   Fogo roxo — papel de parede pré-definido do SIGAA utils
-   (opção "Fogo Roxo" dos rádios do painel, escolhida quando o
-   papel personalizado está desligado). Ativo quando o preset
-   atual é 'fogo_roxo' e não há camada de papel personalizado.
-   Não depende do modo escuro — é escolha explícita, não mais
-   fallback automático do escuro. Vive fora do body (mesma
-   razão da camada do papel de parede: o filter do modo escuro
-   viraria containing block / inverteria as cores).
-   Registrado no manifest.json. Expõe SIGAAUtils.updateFire,
-   chamado pelo dark-mode.js e pelo settings-ui.js sempre que
-   o estado (escuro/papel/preset) muda. updateFire é o único
-   dono da classe wallpaper-active (body transparente): ela
-   vale quando camada OU fogo estão ativos. Na Turma Virtual o
-   fogo não inicia (página pesada).
+   Fogo roxo — fundo animado em WebGL do SIGAA utils (opção
+   "Fogo Roxo" da galeria). Só desenha: quem decide quando ligar
+   é o core/wallpaper.js (aplicarFundo), via SIGAAUtils.setFogo.
+   Vive fora do body, atrás da página. Com a aba oculta o
+   requestAnimationFrame para sozinho; com "reduzir movimento"
+   ligado no sistema, desenha um quadro parado.
    ========================================================= */
 (function () {
   'use strict';
@@ -23,30 +15,13 @@
   const FIRE_LAYER_ID = 'fire-layer';
   let fogo = null; // { cancela() }
 
-  function updateFire() {
-    // Turma Virtual: sem papel/fogo — o dashboard cobre a página e o loop
-    // do fogo pesaria sem aparecer.
-    if (SIGAAUtils.isTurmaVirtual()) {
-      if (fogo) {
-        fogo.cancela();
-        fogo = null;
-      }
-      SIGAAUtils.removerPapelDeParede();
-      document.body.classList.remove('wallpaper-active');
-      return;
-    }
-
-    const temLayer = SIGAAUtils.hasWallpaper();
-    // O fogo é o preset "Fogo Roxo" — independe do modo escuro.
-    // getPreset vive no settings-ui.js (resolvido em tempo de chamada).
-    const ativo = SIGAAUtils.getPreset() === 'fogo_roxo' && !temLayer;
+  function setFogo(ativo) {
     if (ativo && !fogo) {
       iniciarFogo();
     } else if (!ativo && fogo) {
       fogo.cancela();
       fogo = null;
     }
-    document.body.classList.toggle('wallpaper-active', temLayer || !!fogo);
   }
 
   function iniciarFogo() {
@@ -254,12 +229,13 @@ void main() {
     }
 
     const start = performance.now();
+    const parado = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf;
     function frame(now) {
       gl.uniform1f(uTime, ((now - start) / 1000) * CONFIG.speed);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       drawSparks(now);
-      raf = requestAnimationFrame(frame);
+      if (!parado) raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
 
@@ -273,5 +249,6 @@ void main() {
   }
 
   window.SIGAAUtils = window.SIGAAUtils || {};
-  Object.assign(window.SIGAAUtils, { updateFire });
+  Object.assign(window.SIGAAUtils, { setFogo });
+  window.SIGAAUtils.aplicarFundo(); // último módulo de fundo: aplica a escolha salva
 })();

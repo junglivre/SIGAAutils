@@ -1,0 +1,237 @@
+/* Página do boletim (features/boletim.js). A barra e as partes ocultas valem
+   sempre; o visual novo só com html.sigaa-tema. */
+
+.su-bol-oculta,
+html.su-bol-sem-codigos .su-bol-codigo,
+html.su-bol-sem-legendas .su-bol-legenda[data-su-parte="legendas"],
+html.su-bol-sem-situacao .su-bol-legenda[data-su-parte="situacao"],
+html.su-bol-sem-cabecalho.sigaa-boletim #relatorio-cabecalho { display: none !important; }
+
+/* ---------- barra ---------- */
+#su-boletim-barra {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 20px;
+	margin: 0 0 14px;
+	padding: 10px 12px;
+	background: var(--su-sup);
+	border: 1px solid var(--su-borda);
+	border-radius: 12px;
+	color: var(--su-texto);
+	font: 500 13px/1.4 var(--su-fonte);
+}
+.su-bol-mostrar, .su-bol-salvar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.su-bol-salvar { margin-left: auto; }
+.su-bol-rotulo { margin: 0 2px 0 8px; color: var(--su-suave); }
+#su-boletim-barra button {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	margin: 0;
+	padding: 6px 12px;
+	background: transparent;
+	border: 1px solid var(--su-borda);
+	border-radius: 999px;
+	color: var(--su-suave);
+	font: inherit;
+	cursor: pointer;
+	transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+#su-boletim-barra button:hover { border-color: var(--su-acento); color: var(--su-texto); }
+#su-boletim-barra button:focus-visible { outline: 2px solid var(--su-acento); outline-offset: 2px; }
+#su-boletim-barra .su-bol-pilula[aria-pressed="true"] { background: var(--su-realce); border-color: var(--su-acento); color: var(--su-link); }
+#su-boletim-barra .su-bol-pilula[aria-pressed="false"]:not(.su-bol-limpo) { text-decoration: line-through; }
+#su-boletim-barra .su-bol-botao { padding: 8px 14px; background: var(--su-fundo); border-radius: 9px; color: var(--su-texto); font-weight: 600; }
+#su-boletim-barra .su-bol-principal { background: var(--su-acento); border-color: var(--su-acento); color: var(--su-no-acento); }
+.su-bol-icone, .su-bol-icone svg { display: block; width: 16px; height: 16px; }
+
+@media print { #su-boletim-barra { display: none !important; } }
+
+/* ---------- cores das notas ---------- */
+:root { --su-n-boa: #15803d; --su-n-media: #a35a00; --su-n-baixa: #c62828; --su-n-dez: #7e3fb5; }
+@media screen {
+	:root.sigaa-escuro { --su-n-boa: #4ade80; --su-n-media: #fbbf4a; --su-n-baixa: #ff8080; --su-n-dez: #d3a6ff; }
+}
+html.sigaa-boletim.sigaa-melhor-boletim .su-bol-tabela .nota { color: inherit !important; }
+html.sigaa-boletim.sigaa-melhor-boletim .su-bol-tabela .nota[data-su-nota="boa"] { color: var(--su-n-boa) !important; }
+html.sigaa-boletim.sigaa-melhor-boletim .su-bol-tabela .nota[data-su-nota="media"] { color: var(--su-n-media) !important; }
+html.sigaa-boletim.sigaa-melhor-boletim .su-bol-tabela .nota[data-su-nota="baixa"] { color: var(--su-n-baixa) !important; }
+html.sigaa-boletim.sigaa-melhor-boletim .su-bol-tabela .nota[data-su-nota="dez"] { color: var(--su-n-dez) !important; }
+
+/* ---------- visual novo ---------- */
+@media screen {
+	html.sigaa-tema.sigaa-boletim body { margin: 0; color: var(--su-texto); font-family: var(--su-fonte); }
+	html.sigaa-tema.sigaa-boletim .su-bol-folha:is(#relatorio-container, #relatorio-paisagem-container, #relatorio-paisagem-container-integrado) {
+		box-sizing: border-box;
+		width: min(1300px, calc(100% - 32px));
+		margin: 56px auto 24px; /* a logo da extensão fica no canto */
+		padding: 16px;
+		background: var(--su-fundo);
+		border: 1px solid var(--su-borda);
+		border-radius: 16px;
+		box-shadow: var(--su-sombra);
+		color: var(--su-texto);
+	}
+	html.sigaa-tema.sigaa-boletim :is(#relatorio, .su-bol-miolo) { overflow-x: auto; color: var(--su-texto); font-size: 13px; }
+	/* Larguras, fundos e cores que o SIGAA fixa em cada elemento */
+	html.sigaa-tema.sigaa-boletim .su-bol-folha .su-bol-miolo {
+		box-sizing: border-box;
+		width: 100% !important;
+		max-width: none !important;
+		margin: 0 !important;
+		padding: 0;
+		background: none;
+		border: 0;
+	}
+	html.sigaa-tema.sigaa-boletim .su-bol-folha table { width: 100% !important; }
+	/* O SIGAA pinta fundo claro em blocos, tbody, tr e td: limpa tudo e devolve só o
+	   que é nosso. O :not() com três ids é para vencer regras com id e !important. */
+	html.sigaa-tema.sigaa-boletim .su-bol-folha :not(#su-a#su-b#su-c, #su-boletim-barra, #su-boletim-barra *) {
+		background: none !important;
+		color: inherit !important;
+	}
+	html.sigaa-tema.sigaa-boletim .su-bol-folha table:not(#su-a#su-b#su-c) { color: var(--su-texto) !important; } /* quirks mode: tabela não herda a cor */
+	html.sigaa-tema.sigaa-boletim .su-bol-folha :is(#relatorio-cabecalho, .su-bol-legenda:not(tr, td)):not(#su-a#su-b#su-c) { background: var(--su-sup) !important; }
+	html.sigaa-tema.sigaa-boletim .su-bol-folha .su-bol-tabela tr:not(.su-bol-linha, .su-bol-legenda, .su-bol-total) > :is(td, th):not(#su-a#su-b#su-c) { background: var(--su-sup2) !important; }
+	html.sigaa-tema.sigaa-boletim .su-bol-folha .su-bol-tabela tr.su-bol-linha:hover > :not(#su-a#su-b#su-c) { background: var(--su-realce) !important; }
+	html.sigaa-tema.sigaa-boletim .su-bol-folha :is(.su-bol-codigo, .su-bol-legenda, .su-bol-total, #relatorio-rodape, .su-bol-tabela tr:not(.su-bol-linha)):not(#su-a#su-b#su-c) { color: var(--su-suave) !important; }
+	html.sigaa-tema.sigaa-boletim .su-bol-folha .su-bol-legenda :is(b, strong):not(#su-a#su-b#su-c) { color: var(--su-texto) !important; }
+	html.sigaa-tema.sigaa-boletim.sigaa-melhor-boletim .su-bol-folha .nota[data-su-nota="boa"]:not(#su-a#su-b#su-c) { color: var(--su-n-boa) !important; }
+	html.sigaa-tema.sigaa-boletim.sigaa-melhor-boletim .su-bol-folha .nota[data-su-nota="media"]:not(#su-a#su-b#su-c) { color: var(--su-n-media) !important; }
+	html.sigaa-tema.sigaa-boletim.sigaa-melhor-boletim .su-bol-folha .nota[data-su-nota="baixa"]:not(#su-a#su-b#su-c) { color: var(--su-n-baixa) !important; }
+	html.sigaa-tema.sigaa-boletim.sigaa-melhor-boletim .su-bol-folha .nota[data-su-nota="dez"]:not(#su-a#su-b#su-c) { color: var(--su-n-dez) !important; }
+
+	html.sigaa-tema.sigaa-boletim #relatorio-cabecalho {
+		margin-bottom: 14px;
+		padding: 12px;
+		background: var(--su-sup);
+		border: 1px solid var(--su-borda);
+		border-radius: 12px;
+		color: var(--su-texto);
+	}
+	html.sigaa-tema.sigaa-boletim #relatorio-cabecalho #texto { font-variant: normal; line-height: 1.5; }
+	html.sigaa-tema.sigaa-boletim .su-bol-folha :is(h2, h3, h4) {
+		margin: 14px 0 10px;
+		padding: 0;
+		background: none;
+		border: 0;
+		color: var(--su-texto);
+		font: 700 18px/1.3 var(--su-fonte);
+		text-align: left;
+	}
+	html.sigaa-tema.sigaa-boletim .su-bol-folha :is(h3, h4) { font-size: 14px; }
+	html.sigaa-tema.sigaa-boletim .su-bol-folha table:not(.su-bol-tabela) {
+		border-color: var(--su-borda);
+		color: var(--su-texto);
+	}
+	html.sigaa-tema.sigaa-boletim .su-bol-folha table:not(.su-bol-tabela) :is(td, th, caption) {
+		padding: 7px 14px !important;
+		background: none;
+		border-color: var(--su-borda);
+		color: inherit;
+		font-variant: normal;
+	}
+	html.sigaa-tema.sigaa-boletim .su-bol-folha table.su-bol-legenda { margin-top: 12px; background: var(--su-sup); border: 1px solid var(--su-borda); border-radius: 10px; color: var(--su-suave); font-size: 12px; }
+
+	html.sigaa-tema.sigaa-boletim table.su-bol-tabela {
+		width: 100%;
+		margin: 10px 0;
+		padding: 0;
+		background: var(--su-fundo);
+		border: 1px solid var(--su-borda);
+		border-collapse: separate;
+		border-spacing: 0;
+		border-radius: 12px;
+		overflow: hidden;
+		color: var(--su-texto);
+		font: 500 13px/1.35 var(--su-fonte);
+	}
+	html.sigaa-tema.sigaa-boletim table.su-bol-tabela caption { padding: 8px 2px; background: none; border: 0; color: var(--su-texto); font: 700 14px/1.3 var(--su-fonte); text-align: left; }
+	html.sigaa-tema.sigaa-boletim table.su-bol-tabela :is(td, th) {
+		padding: 9px 7px !important;
+		background: none;
+		border: 0;
+		border-bottom: 1px solid var(--su-borda);
+		color: inherit;
+		font-size: inherit;
+		text-align: center;
+		vertical-align: middle;
+	}
+	html.sigaa-tema.sigaa-boletim table.su-bol-tabela tr:not(.su-bol-linha, .su-bol-legenda, .su-bol-total) :is(td, th) {
+		padding: 8px 7px !important;
+		background: var(--su-sup2);
+		color: var(--su-suave);
+		font-size: 11.5px;
+		font-weight: 700;
+	}
+	html.sigaa-tema.sigaa-boletim table.su-bol-tabela thead th + th { border-left: 1px solid var(--su-borda); }
+	html.sigaa-tema.sigaa-boletim table.su-bol-tabela .su-bol-linha > .su-bol-materia { min-width: 190px; padding-left: 14px !important; font-weight: 600; text-align: left; }
+	html.sigaa-tema.sigaa-boletim table.su-bol-tabela tr.su-bol-linha:hover > * { background: var(--su-realce); }
+	html.sigaa-tema.sigaa-boletim table.su-bol-tabela tr:last-child > * { border-bottom: 0; }
+	html.sigaa-tema.sigaa-boletim table.su-bol-tabela .nota { font-variant-numeric: tabular-nums; }
+	html.sigaa-tema.sigaa-boletim table.su-bol-tabela .nota[data-su-nota="vazia"] { color: color-mix(in srgb, var(--su-suave) 55%, transparent) !important; }
+	html.sigaa-tema.sigaa-boletim table.su-bol-tabela .su-bol-total :is(td, th) { padding: 6px 10px !important; color: var(--su-suave); text-align: right; }
+	html.sigaa-tema.sigaa-boletim :is(div, span).su-bol-legenda {
+		display: block;
+		margin: 10px 0;
+		padding: 9px 12px;
+		background: var(--su-sup);
+		border: 1px solid var(--su-borda);
+		border-radius: 10px;
+		color: var(--su-suave);
+		font: 400 12px/1.6 var(--su-fonte);
+		text-align: left;
+	}
+	html.sigaa-tema.sigaa-boletim .su-bol-legenda :is(b, strong) { color: var(--su-texto); }
+	html.sigaa-tema.sigaa-boletim .su-bol-legenda > br:last-child { display: none; }
+	html.sigaa-tema.sigaa-boletim .su-bol-codigo { color: var(--su-suave); font-size: .88em; font-weight: 500; }
+	html.sigaa-tema.sigaa-boletim #relatorio-rodape { margin-top: 14px; background: none; border: 0; border-top: 1px solid var(--su-borda); color: var(--su-suave); }
+	html.sigaa-tema.sigaa-boletim #relatorio-rodape :is(p, td, a) { color: inherit; }
+}
+
+/* ---------- popup de exportação ---------- */
+.sigaa-dialogo .su-exp { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 20px; text-align: left; font-size: 13.5px; }
+.su-exp-opcoes { max-height: 62vh; padding: 2px 6px 2px 2px; overflow-y: auto; scrollbar-width: thin; }
+.su-exp fieldset { min-width: 0; margin: 0 0 14px; padding: 0; border: 0; }
+.su-exp legend, .su-exp-titulo > span { display: block; margin-bottom: 6px; padding: 0; color: var(--su-texto); font-weight: 600; }
+.su-exp-titulo { display: block; margin-bottom: 14px; }
+.su-exp-titulo input {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 8px 10px;
+	background: var(--su-sup);
+	border: 1px solid var(--su-borda);
+	border-radius: 8px;
+	color: var(--su-texto);
+	font: inherit;
+}
+.su-exp-grupo { display: flex; flex-wrap: wrap; gap: 6px; }
+.su-exp-grupo label { position: relative; cursor: pointer; }
+.su-exp-grupo input { position: absolute; opacity: 0; pointer-events: none; }
+.su-exp-grupo span { display: block; padding: 6px 11px; border: 1px solid var(--su-borda); border-radius: 8px; color: var(--su-suave); }
+.su-exp-grupo label:hover span { border-color: var(--su-acento); }
+.su-exp-grupo input:checked + span { background: var(--su-realce); border-color: var(--su-acento); color: var(--su-link); font-weight: 600; }
+.su-exp-grupo input:focus-visible + span { outline: 2px solid var(--su-acento); outline-offset: 2px; }
+.su-exp-cores span { width: 26px; height: 26px; padding: 0; background: var(--cor) !important; border: 0; border-radius: 50%; }
+.su-exp-cores input:checked + span { box-shadow: 0 0 0 2px var(--su-fundo), 0 0 0 4px var(--cor); }
+.su-exp [hidden] { display: none; }
+.su-exp-previa {
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	height: 62vh;
+	padding: 16px;
+	box-sizing: border-box;
+	background: var(--su-sup2);
+	border: 1px solid var(--su-borda);
+	border-radius: 12px;
+	overflow: auto;
+}
+.su-exp-folha { flex: none; margin: auto; box-shadow: 0 6px 24px rgba(0, 0, 0, .3); overflow: hidden; }
+@media (max-width: 760px) {
+	.sigaa-dialogo .su-exp { grid-template-columns: minmax(0, 1fr); }
+	.su-exp-opcoes { max-height: none; }
+	.su-exp-previa { height: 40vh; }
+}

@@ -98,11 +98,12 @@
         .av-cal .av-vazio{min-height:96px}
         .av-cal .av-dia{position:relative;min-height:96px;background:#fff;border:1px solid #dbe2ef;border-radius:10px;padding:8px 6px 6px;display:flex;flex-direction:column;gap:4px;animation:avPop .5s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--i)*16ms)}
         .av-cal .av-fds{background:repeating-linear-gradient(-45deg,#f3f6fc 0 7px,#edf2fb 7px 14px)}
-        .av-cal .av-mes{position:absolute;top:7px;right:8px;font-size:9px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#93a0bd}
+        .av-cal .av-mes{position:absolute;top:7px;right:8px;font-size:9px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#66738f}
+        .av-cal .av-hoje .av-mes{top:28px}
         .av-cal .av-num{font-size:16px;font-weight:800;line-height:1}
         .av-cal .av-hoje{background:#fff7da;border-color:#e6b80f;box-shadow:0 0 0 3px rgba(230,184,15,.22)}
         .av-cal .av-hoje .av-num::after{content:'hoje';margin-left:6px;font-size:8px;font-weight:800;letter-spacing:1px;text-transform:uppercase;background:#e6b80f;color:#fff;padding:2px 6px;border-radius:99px;vertical-align:2px}
-        .av-cal .av-livre{margin-top:auto;font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:#b6c0d4}
+        .av-cal .av-livre{margin-top:auto;font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:#66738f}
         .av-cal .av-chip{border-left:3px solid var(--c);background:var(--ct);color:var(--c);border-radius:5px;padding:3px 5px;font-size:10px;line-height:1.3;width:100%;overflow-wrap:anywhere}
         .av-cal .av-chip b{display:block;font-size:10px;font-weight:800;letter-spacing:.3px}
         .av-cal .av-chip span{display:block;font-size:9px;opacity:.8;font-weight:600}

@@ -1,0 +1,109 @@
+/* Animações do SIGAA utils e do portal. Tudo depende de html.sigaa-anima
+   (interruptor "Animações" do painel) e respeita "reduzir movimento".
+   As entradas usam fill "backwards": ao terminar não sobra transform, que
+   prenderia os modais position: fixed do SIGAA dentro do bloco. */
+
+/* ---------- diálogos (SweetAlert2) nas cores do tema ---------- */
+.swal2-container.sigaa-dialogo {
+	--swal2-background: var(--su-fundo);
+	--swal2-color: var(--su-texto);
+	--swal2-border: 1px solid var(--su-borda);
+	--swal2-border-radius: 16px;
+	--swal2-width: 27em;
+	--swal2-backdrop: rgba(0, 0, 0, .55);
+	--swal2-confirm-button-background-color: var(--su-acento);
+	--swal2-confirm-button-color: var(--su-no-acento);
+	--swal2-confirm-button-border-radius: 9px;
+	--swal2-cancel-button-background-color: var(--su-sup2);
+	--swal2-cancel-button-color: var(--su-texto);
+	--swal2-cancel-button-border-radius: 9px;
+	--swal2-deny-button-background-color: var(--su-sup2);
+	--swal2-deny-button-color: var(--su-texto);
+	--swal2-deny-button-border-radius: 9px;
+	z-index: 1000002;
+	font-family: var(--su-fonte);
+	font-size: 15px;
+}
+.sigaa-dialogo .swal2-popup { font-family: inherit; font-size: inherit; box-shadow: 0 24px 70px rgba(0, 0, 0, .4); }
+/* o título é um h2: o SIGAA pinta h2 com fundo, borda e caixa alta */
+.sigaa-dialogo h2.swal2-title { margin: 0 !important; border: 0 !important; background: none !important; color: inherit !important; font: 700 1.3em/1.3 var(--su-fonte) !important; letter-spacing: 0; text-align: center; text-transform: none !important; }
+.sigaa-dialogo .swal2-html-container { font-size: 1em; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.sigaa-dialogo .swal2-icon { font-size: .8em; }
+.sigaa-dialogo .swal2-styled { font-weight: 600; }
+
+#sigaa-veu { display: none; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+
+html.sigaa-anima { scroll-behavior: smooth; interpolate-size: allow-keywords; }
+
+@keyframes su-surgir { from { opacity: 0; } }
+@keyframes su-subir { from { opacity: 0; transform: translateY(14px); } }
+@keyframes su-descer { from { opacity: 0; transform: translateY(-8px) scale(.98); } }
+@keyframes su-deslizar { from { transform: translateX(100%); } }
+
+/* ---------- abertura da página ---------- */
+html.sigaa-anima.sigaa-pronto #container { animation: su-surgir .4s ease backwards; }
+html.sigaa-anima.sigaa-pronto :is(
+	#container #conteudo > :not(#portal-docente, script, style, br),
+	#main-docente > *,
+	#sigaa-full > *,
+	#perfil-docente > *,
+	#baseLayout #conteudo .topico-aula,
+	#baseLayout #conteudo #ultimaNoticia
+) { animation: su-subir .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+html.sigaa-anima :is(#container #conteudo, #main-docente, #sigaa-full, #perfil-docente, #baseLayout #conteudo) > :nth-child(2) { animation-delay: .05s; }
+html.sigaa-anima :is(#container #conteudo, #main-docente, #sigaa-full, #perfil-docente, #baseLayout #conteudo) > :nth-child(3) { animation-delay: .1s; }
+html.sigaa-anima :is(#container #conteudo, #main-docente, #sigaa-full, #perfil-docente, #baseLayout #conteudo) > :nth-child(4) { animation-delay: .15s; }
+html.sigaa-anima :is(#container #conteudo, #main-docente, #sigaa-full, #perfil-docente, #baseLayout #conteudo) > :nth-child(n+5) { animation-delay: .2s; }
+
+/* ---------- interação ---------- */
+html.sigaa-anima #container :is(a, button, input, select, textarea, tr, td, th),
+html.sigaa-anima :is(#sigaa-topbar, #sigaa-painel-home, #settings-panel) :is(a, button, summary, label, .settings-miniatura, .settings-amostra) {
+	transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease, filter .18s ease;
+}
+html.sigaa-anima :is(#container :is(input[type="submit"], input[type="button"], button), #settings-panel button, .settings-segmentos .settings-opcao):active { transform: scale(.97); }
+html.sigaa-anima .settings-opcao:hover :is(.settings-miniatura, .settings-amostra) { transform: scale(1.06); }
+
+/* ---------- menus em pastas (topo e lateral) ---------- */
+html.sigaa-anima :is(#sigaa-topbar, #sigaa-painel-home) details::details-content {
+	opacity: 0;
+	transition: opacity .2s ease, block-size .26s cubic-bezier(.2, .8, .2, 1), content-visibility .26s allow-discrete;
+}
+html.sigaa-anima :is(#sigaa-topbar, #sigaa-painel-home) details[open]::details-content { opacity: 1; }
+/* Pastas que empurram o conteúdo crescem em altura; as suspensas não ocupam espaço. */
+html.sigaa-anima :is(#sigaa-painel-home details, #sigaa-topbar details details)::details-content { block-size: 0; overflow: clip; }
+html.sigaa-anima :is(#sigaa-painel-home details, #sigaa-topbar details details)[open]::details-content { block-size: auto; }
+html.sigaa-anima #sigaa-topbar :is(.sigaa-topo-nav, .sigaa-topo-fim) > details[open] > :not(summary) {
+	animation: su-descer .22s cubic-bezier(.2, .8, .2, 1);
+	transform-origin: top;
+}
+
+/* ---------- painel de configurações ---------- */
+html.sigaa-anima #settings-panel {
+	transform-origin: 20px 0;
+	transition: opacity .18s ease, transform .22s cubic-bezier(.2, .8, .2, 1), display .22s allow-discrete;
+}
+html.sigaa-anima #settings-panel[style*="none"] { opacity: 0; transform: translateY(-8px) scale(.97); }
+@starting-style {
+	html.sigaa-anima #settings-panel { opacity: 0; transform: translateY(-8px) scale(.97); }
+}
+html.sigaa-anima .settings-corpo > :not([hidden]) { animation: su-surgir .25s ease; }
+
+/* ---------- blocos que aparecem depois ---------- */
+html.sigaa-anima :is(#update-toast, #sigaa-notas-scan-status) { animation: su-subir .35s cubic-bezier(.2, .8, .2, 1); }
+html.sigaa-anima .nh-painel > td > * { animation: su-descer .28s cubic-bezier(.2, .8, .2, 1); }
+html.sigaa-anima .na-detalhe > td > * { animation: su-descer .28s cubic-bezier(.2, .8, .2, 1); }
+html.sigaa-anima #horario-portal img { animation: su-surgir .4s ease; }
+html.sigaa-anima .pal-fill { transition: width .8s ease; }
+
+/* ---------- Turma Virtual ---------- */
+html.sigaa-anima.sigaa-turma-drawer-open #sigaa-turma-drawer { animation: su-deslizar .28s cubic-bezier(.2, .8, .2, 1); }
+html.sigaa-anima #sigaa-turma-backdrop { transition: opacity .25s ease; }
+html.sigaa-anima #sigaa-turma-drawer-toggle { transition: right .28s cubic-bezier(.2, .8, .2, 1), background-color .18s ease; }
+
+/* ---------- troca de tema, menu e fundo ---------- */
+#sigaa-veu { display: block; position: fixed; inset: 0; z-index: 99990; pointer-events: none; animation: su-esmaecer .45s ease forwards; }
+@keyframes su-esmaecer { to { opacity: 0; } }
+
+}

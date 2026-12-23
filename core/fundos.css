@@ -1,0 +1,138 @@
+/* Fundos do SIGAA utils (core/wallpaper.js). Cada .su-fundo-<id> serve à
+   camada da página e à miniatura do painel, por isso nada aqui usa tamanho
+   da janela. Animações só com transform/opacity. */
+
+#wallpaper-layer,
+#sigaa-fundo-veu {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+}
+
+#wallpaper-layer {
+	/* passa da borda para o desfoque não clarear os cantos */
+	inset: calc(var(--su-fundo-desfoque, 0px) * -2);
+	filter: blur(var(--su-fundo-desfoque, 0px));
+}
+
+#sigaa-fundo-veu {
+	background: #000;
+	opacity: var(--su-fundo-escurecer, 0);
+}
+
+[class*="su-fundo-"] {
+	overflow: hidden;
+	background-position: center;
+	background-size: cover;
+}
+
+/* ---------- cores ---------- */
+.su-fundo-nenhum { background: var(--su-pagina, #eef2f8); }
+.su-fundo-oceano { background: linear-gradient(160deg, #0b3a67 0%, #14689c 45%, #54b6c4 100%); }
+.su-fundo-amanhecer { background: linear-gradient(165deg, #2b2a5c 0%, #a34a7b 48%, #f3a469 100%); }
+.su-fundo-floresta { background: linear-gradient(160deg, #0d2b22 0%, #1f6345 55%, #86b86b 100%); }
+.su-fundo-lavanda { background: linear-gradient(150deg, #d9d2f5 0%, #b9b6ea 50%, #9fc0ee 100%); }
+.su-fundo-grafite { background: linear-gradient(160deg, #14181f 0%, #2a323e 60%, #414c5b 100%); }
+.su-fundo-pessego { background: linear-gradient(150deg, #fde5d2 0%, #f8c6b3 50%, #eba9b0 100%); }
+
+/* ---------- padrões (acompanham claro/escuro e a cor escolhida) ---------- */
+.su-fundo-pontos {
+	background: radial-gradient(circle, color-mix(in srgb, var(--su-acento, #2f5bb7) 38%, transparent) 1.4px, transparent 1.7px) 0 0 / 20px 20px var(--su-pagina, #eef2f8);
+}
+.su-fundo-caderno {
+	background:
+		linear-gradient(color-mix(in srgb, var(--su-acento, #2f5bb7) 16%, transparent) 1px, transparent 1px) 0 0 / 24px 24px,
+		linear-gradient(90deg, color-mix(in srgb, var(--su-acento, #2f5bb7) 16%, transparent) 1px, transparent 1px) 0 0 / 24px 24px,
+		var(--su-pagina, #eef2f8);
+}
+.su-fundo-diagonal {
+	background: repeating-linear-gradient(-45deg, transparent 0 14px, color-mix(in srgb, var(--su-acento, #2f5bb7) 11%, transparent) 14px 28px) var(--su-pagina, #eef2f8);
+}
+.su-fundo-relevo {
+	background:
+		repeating-radial-gradient(circle at 18% 22%, transparent 0 22px, color-mix(in srgb, var(--su-acento, #2f5bb7) 20%, transparent) 22px 23.5px),
+		var(--su-pagina, #eef2f8);
+}
+
+/* ---------- animados ---------- */
+.su-fundo-aurora { background: #0a1226; }
+.su-fundo-aurora::before,
+.su-fundo-aurora::after {
+	content: '';
+	position: absolute;
+	inset: -40%;
+	background:
+		radial-gradient(closest-side, rgba(45, 212, 170, .55), transparent) 20% 30% / 60% 45% no-repeat,
+		radial-gradient(closest-side, rgba(88, 101, 242, .5), transparent) 75% 60% / 55% 50% no-repeat;
+	animation: su-aurora 26s ease-in-out infinite alternate;
+}
+.su-fundo-aurora::after {
+	background: radial-gradient(closest-side, rgba(192, 80, 210, .42), transparent) 50% 45% / 60% 50% no-repeat;
+	animation-duration: 34s;
+	animation-direction: alternate-reverse;
+}
+
+.su-fundo-estrelas { background: linear-gradient(180deg, #050914 0%, #101b38 70%, #223158 100%); }
+.su-fundo-estrelas::before,
+.su-fundo-estrelas::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(1.2px 1.2px at 24px 38px, #fff, transparent),
+		radial-gradient(1px 1px at 96px 122px, #cfe0ff, transparent),
+		radial-gradient(1.6px 1.6px at 158px 66px, #fff, transparent),
+		radial-gradient(1px 1px at 62px 176px, #ffe9c9, transparent);
+	background-size: 190px 200px;
+	animation: su-piscar 5s ease-in-out infinite alternate;
+}
+.su-fundo-estrelas::after {
+	background-size: 270px 310px;
+	background-position: 70px 40px;
+	animation-duration: 8s;
+	animation-direction: alternate-reverse;
+}
+
+.su-fundo-ondas { background: linear-gradient(180deg, #123b6d 0%, #1c6aa0 100%); }
+.su-fundo-ondas::before,
+.su-fundo-ondas::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 200%;
+	height: 46%;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath d='M0 90C150 10 300 10 450 90s450 80 750 0V300H0z' fill='%234fb0d6' fill-opacity='.38'/%3E%3C/svg%3E") 0 0 / 50% 100% repeat-x;
+	animation: su-ondas 22s linear infinite;
+}
+.su-fundo-ondas::after {
+	height: 32%;
+	animation-duration: 15s;
+	animation-direction: reverse;
+}
+
+.su-fundo-fogo_roxo {
+	background:
+		radial-gradient(ellipse at 50% 115%, #cc59ff 0%, #8c2ef2 28%, #400d8c 52%, transparent 76%),
+		#0a0114;
+}
+
+@keyframes su-aurora {
+	from { transform: translate3d(-7%, -4%, 0) rotate(-6deg); }
+	to { transform: translate3d(7%, 5%, 0) rotate(8deg) scale(1.12); }
+}
+@keyframes su-piscar { from { opacity: .35; } to { opacity: 1; } }
+@keyframes su-ondas { to { transform: translate3d(-50%, 0, 0); } }
+
+/* Miniaturas paradas: animar quinze ao abrir o painel seria desperdício. */
+#settings-panel [class*="su-fundo-"]::before,
+#settings-panel [class*="su-fundo-"]::after { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+	[class*="su-fundo-"]::before,
+	[class*="su-fundo-"]::after { animation: none; }
+}
+@media print {
+	#wallpaper-layer, #fire-layer, #sigaa-fundo-veu { display: none !important; }
+}

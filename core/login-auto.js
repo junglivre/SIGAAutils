@@ -1,11 +1,13 @@
 /* =========================================================
-   Login automático — atua apenas na tela de login
-   (sigaa/verTelaLogin.do). Insere um botão
-   "Salvar credenciais para login automático" ao lado do
-   "Entrar" e, se o checkbox "Login Automático" do painel
-   (settings-ui.js) estiver ligado com credenciais salvas,
-   preenche e submete o formulário. Estado em
-   sigaa_utils_login_* (localStorage).
+   Login automático — atua na tela de login
+   (sigaa/verTelaLogin.do). Insere um botão "Salvar credenciais
+   para login automático" ao lado do "Entrar" e, com a opção
+   "Login automático" do painel ligada e credenciais salvas,
+   preenche e submete o formulário.
+   Usuário e senha ficam cifrados no background/cofre.js; no
+   localStorage do SIGAA só existe a marca sigaa_utils_login_salvo.
+   Versões antigas guardavam a senha em texto puro ali: em
+   qualquer página, este módulo migra e apaga essas chaves.
    ========================================================= */
 (function () {
   'use strict';
@@ -13,8 +15,10 @@
   // Interruptor geral (checkbox da engrenagem): desativado, nenhum módulo roda.
   try { if (localStorage.getItem('sigaa_utils_desativado') === 'true') return; } catch (e) { /* sem localStorage */ }
 
-  const LS_USER = 'sigaa_utils_login_user';
-  const LS_SENHA = 'sigaa_utils_login_senha';
+  const LS_SALVO = 'sigaa_utils_login_salvo';
+  const LS_ANTIGO_USER = 'sigaa_utils_login_user';
+  const LS_ANTIGO_SENHA = 'sigaa_utils_login_senha';
+  const S = window.SIGAAUtils;
   const ROTULO = 'Salvar credenciais para login automático';
 
   function isLoginPage() {
@@ -34,9 +38,30 @@
       document.body ? document.body.textContent : '');
   }
 
-  function salvar(el) {
-    localStorage.setItem(LS_USER, el.user.value.trim());
-    localStorage.setItem(LS_SENHA, el.senha.value);
+  function guardar(usuario, senha) {
+    return S.cofre('salvar-login', { usuario, senha }).then((r) => {
+      const ok = !!(r && r.ok);
+      if (ok) localStorage.setItem(LS_SALVO, 'true');
+      return ok;
+    });
+  }
+
+  function apagarLogin() {
+    localStorage.removeItem(LS_SALVO);
+    localStorage.removeItem(LS_ANTIGO_USER);
+    localStorage.removeItem(LS_ANTIGO_SENHA);
+    return S.cofre('apagar-login').then((r) => !!(r && r.ok));
+  }
+
+  // A senha em texto puro sai do localStorage de qualquer jeito: vai para o
+  // cofre se o login automático está em uso, senão é só apagada.
+  function migrar() {
+    const usuario = localStorage.getItem(LS_ANTIGO_USER);
+    const senha = localStorage.getItem(LS_ANTIGO_SENHA);
+    if (usuario === null && senha === null) return Promise.resolve();
+    localStorage.removeItem(LS_ANTIGO_USER);
+    localStorage.removeItem(LS_ANTIGO_SENHA);
+    return usuario && senha && S.getLoginAuto() ? guardar(usuario, senha) : Promise.resolve();
   }
 
   function criarBotaoSalvar(td) {
@@ -47,9 +72,16 @@
     b.addEventListener('click', () => {
       const el = inputs();
       if (!el) return;
-      salvar(el);
-      b.textContent = 'Salvo ✓';
-      setTimeout(() => { b.textContent = ROTULO; }, 2000);
+      const usuario = el.user.value.trim();
+      const avisar = (texto) => {
+        b.textContent = texto;
+        setTimeout(() => { b.textContent = ROTULO; }, 2500);
+      };
+      if (!usuario || !el.senha.value) { avisar('Preencha usuário e senha'); return; }
+      guardar(usuario, el.senha.value).then((ok) => {
+        if (ok) S.setLoginAuto(true);
+        avisar(ok ? 'Salvo ✓' : 'Não foi possível salvar');
+      });
     });
     td.appendChild(document.createTextNode(' '));
     td.appendChild(b);
@@ -70,14 +102,15 @@
     if (alvo) alvo.appendChild(msg);
   }
 
-  function autoLogin() {
-    const S = window.SIGAAUtils;
-    if (!S || typeof S.getLoginAuto !== 'function' || !S.getLoginAuto()) return;
+  async function autoLogin() {
+    if (!S.getLoginAuto() || localStorage.getItem(LS_SALVO) !== 'true') return;
+    const r = await S.cofre('ler-login');
     const el = inputs();
-    if (!el) return;
-    const user = localStorage.getItem(LS_USER) || '';
-    const senha = localStorage.getItem(LS_SENHA) || '';
-    if (!user && !senha) return;
+    if (!el || !r || !r.login) return;
+    // Quem começou a digitar enquanto o cofre respondia tem prioridade.
+    if (document.activeElement === el.senha && el.senha.value) return;
+    const user = r.login.usuario;
+    const senha = r.login.senha;
     el.user.value = user;
     el.senha.value = senha;
     if (user && senha && !temErroLogin()) {
@@ -93,7 +126,10 @@
     }
   }
 
-  function main() {
+  Object.assign(S, { apagarLogin });
+
+  async function main() {
+    await migrar();
     if (!isLoginPage()) return;
     const el = inputs();
     if (!el) return;

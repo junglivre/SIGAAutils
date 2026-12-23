@@ -28,7 +28,7 @@
     // a engrenagem liga/desliga essa classe.
     document.querySelectorAll('.nota').forEach((element) => {
       let cor = 'lime';
-      const nota = Number(element.textContent);
+      const nota = Number(element.textContent.trim().replace(',', '.')); // o SIGAA usa vírgula
 
       if (nota < 6) {
         cor = 'tomato';

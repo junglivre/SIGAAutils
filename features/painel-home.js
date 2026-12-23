@@ -1,23 +1,22 @@
 /* =========================================================
-   Painel lateral da home do discente.
+   Menu do SIGAA: original, lateral ou no topo.
    Move os botões do #cabecalho (Módulos, Menu Discente, Abrir
-   Chamado, Alterar senha e SAIR) para uma barra fixa à
-   esquerda, esconde o cabeçalho e o menu do portal
-   e replica o menu (Ensino, Pesquisa, ...) em pastas
-   expansíveis. A largura é ajustável pelo puxador da borda
-   direita (200–340px) e o body acompanha, mantendo o conteúdo
-   centralizado. Ativado pelo checkbox "Painel lateral na
-   página inicial" (core/settings-ui.js, LS
-   sigaa_utils_painel_home). Só roda em
-   /portais/discente/discente.jsf; a Turma Virtual é excluída
-   pela guarda estrutural (#baseLayout+#barraEsquerda+#conteudo+
-   #formMenu), porque o postback mantém o pathname da home.
-   Módulo independente: não usa SIGAAUtils e devolve os nós ao
-   lugar quando desativado.
-   O painel fica fora do body (como o botão ⚙) para o filter do
-   modo escuro não prendê-lo ao scroll; usa a paleta clara do
-   SIGAA (#FFF, #C4D2EB, #E6ECF7, #EFEBDE, #404E82, #D99C44) e,
-   no escuro, o mesmo filter invert/hue-rotate do body.
+   Chamado, Alterar senha, tempo de sessão e SAIR) para uma
+   barra própria, esconde o cabeçalho e replica o menu do
+   portal (Ensino, Pesquisa, ...) em pastas (<details>).
+     lateral  #sigaa-painel-home, fixa à esquerda, com largura
+              ajustável (200–340px). Só na home do discente.
+     topo     #sigaa-topbar, fixa no topo, com as pastas em
+              menus suspensos. Em toda página com #cabecalho e
+              usuário logado; fora da home não há menu do
+              portal, então os botões ficam direto na barra.
+   Escolha em sigaa_utils_menu ('padrao' | 'lateral' | 'topo'),
+   feita no painel (core/settings-ui.js), que avisa pelo evento
+   sigaa-utils-menu. Fora da Turma Virtual, que tem menu
+   próprio. Módulo independente: não usa SIGAAUtils e devolve
+   os nós ao lugar quando desativado.
+   As barras ficam fora do body e usam as variáveis --su-* do
+   core/tema.css, que já respondem ao modo escuro.
    ========================================================= */
 (function () {
   'use strict';
@@ -25,12 +24,15 @@
   // Interruptor geral (checkbox da engrenagem): desativado, nenhum módulo roda.
   try { if (localStorage.getItem('sigaa_utils_desativado') === 'true') return; } catch (e) { /* sem localStorage */ }
 
-  const LS_KEY = 'sigaa_utils_painel_home';
+  const LS_MENU = 'sigaa_utils_menu';
+  const LS_ANTIGA = 'sigaa_utils_painel_home'; // versões até 1.7.1: só o painel lateral
   const LS_W = 'sigaa_utils_painel_home_w';
-  const EVENTO = 'sigaa-utils-painel-home';
+  const EVENTO = 'sigaa-utils-menu';
   const ROOT_CLASS = 'sigaa-painel-home';
-  const DARK_CLASS = 'sigaa-painel-dark';
+  const TOPO_CLASS = 'sigaa-menu-topo';
   const SIDEBAR_ID = 'sigaa-painel-home';
+  const TOPO_ID = 'sigaa-topbar';
+  const HOME_URL = '/sigaa/portais/discente/discente.jsf';
   const CSS_ID = 'sigaa-painel-home-css';
   const MENU_ID = 'menu_form_menu_discente_j_id_jsp_1861693203_99_menu';
   const MIN_W = 200;
@@ -64,8 +66,10 @@
     return /\/portais\/discente\/discente\.jsf$/.test(location.pathname) && !isTurmaVirtual();
   }
 
-  function getAtivo() {
-    return localStorage.getItem(LS_KEY) === 'true';
+  function getMenu() {
+    const v = localStorage.getItem(LS_MENU);
+    if (v === 'padrao' || v === 'lateral' || v === 'topo') return v;
+    return localStorage.getItem(LS_ANTIGA) === 'true' ? 'lateral' : 'padrao';
   }
 
   function limparTexto(el) {
@@ -303,11 +307,11 @@
         flex-direction: column;
         padding-top: 48px;
         box-sizing: border-box;
-        background: #FFFFFF;
-        border-right: 1px solid #C4D2EB;
+        background: var(--su-fundo);
+        border-right: 1px solid var(--su-borda);
         box-shadow: 8px 0 24px rgba(0, 0, 0, .12);
-        color: #222222;
-        font-family: Arial, Helvetica, sans-serif;
+        color: var(--su-texto);
+        font-family: var(--su-fonte);
       }
       #${SIDEBAR_ID}::before {
         content: '';
@@ -316,9 +320,7 @@
         left: 0;
         right: 0;
         height: 48px;
-        box-sizing: border-box;
-        background: #404E82 url('/shared/img/images/barra_fundo.png') repeat-x top;
-        border-bottom: 3px solid #D99C44;
+        background: var(--su-topo);
       }
       #${SIDEBAR_ID} .sigaa-painel-user {
         display: flex;
@@ -326,19 +328,19 @@
         gap: 2px;
         margin: 0 0 14px;
         padding: 8px 14px;
-        background: #C4D2EB;
+        background: var(--su-sup2);
         border: 0;
-        border-bottom: 1px solid #B5C5E2;
+        border-bottom: 1px solid var(--su-borda);
         border-radius: 0;
       }
       #${SIDEBAR_ID} .sigaa-painel-user-name {
         font-size: 12px;
-        color: #222222;
+        color: var(--su-texto);
         overflow-wrap: anywhere;
       }
       #${SIDEBAR_ID} .sigaa-painel-user-meta {
-        font-size: 10.5px;
-        color: #444444;
+        font-size: 11.5px;
+        color: var(--su-suave);
         line-height: 1.3;
       }
       #${SIDEBAR_ID} .sigaa-painel-nav {
@@ -346,14 +348,14 @@
         overflow-y: auto;
         padding: 0 14px 12px;
         scrollbar-width: thin;
-        scrollbar-color: #3A4A6B transparent;
+        scrollbar-color: var(--su-borda) transparent;
       }
       #${SIDEBAR_ID} .sigaa-painel-section { margin-bottom: 16px; }
       #${SIDEBAR_ID} .sigaa-painel-label {
         margin-bottom: 6px;
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 700;
-        color: #404E82;
+        color: var(--su-link);
         text-transform: uppercase;
         letter-spacing: .7px;
       }
@@ -378,10 +380,10 @@
         min-height: 34px;
         padding: 6px 7px;
         box-sizing: border-box;
-        background: #E6ECF7;
-        border: 1px solid #C4D2EB;
+        background: var(--su-sup);
+        border: 1px solid var(--su-borda);
         border-radius: 7px;
-        color: #444444;
+        color: var(--su-suave);
         font-size: 11px;
         font-weight: 700;
         line-height: 1.2;
@@ -389,9 +391,9 @@
         text-decoration: none;
       }
       #${SIDEBAR_ID} .sigaa-painel-actions a:hover {
-        background: #EFF3FA;
-        border-color: #C4D2EB;
-        color: #003395;
+        background: var(--su-realce);
+        border-color: var(--su-acento);
+        color: var(--su-link);
       }
       #${SIDEBAR_ID} .sigaa-painel-menu {
         display: flex;
@@ -399,8 +401,8 @@
         gap: 4px;
       }
       #${SIDEBAR_ID} .sigaa-painel-folder {
-        background: #EFEBDE;
-        border: 1px solid #D8D2C0;
+        background: var(--su-sup);
+        border: 1px solid var(--su-borda);
         border-radius: 7px;
         overflow: hidden;
       }
@@ -409,9 +411,9 @@
         align-items: center;
         gap: 7px;
         padding: 7px 8px;
-        color: #222222;
-        font-size: 11.5px;
-        font-weight: 700;
+        color: var(--su-texto);
+        font-size: 12.5px;
+        font-weight: 600;
         line-height: 1.25;
         cursor: pointer;
         list-style: none;
@@ -420,7 +422,7 @@
       #${SIDEBAR_ID} .sigaa-painel-folder-summary::after {
         content: '›';
         margin-left: auto;
-        color: #404E82;
+        color: var(--su-link);
         font-size: 15px;
         line-height: 1;
         transition: transform .15s ease;
@@ -447,8 +449,8 @@
         flex-direction: column;
         gap: 1px;
         padding: 0 4px 5px 8px;
-        background: #FFFFFF;
-        border-top: 1px solid #D8D2C0;
+        background: var(--su-fundo);
+        border-top: 1px solid var(--su-borda);
       }
       #${SIDEBAR_ID} .sigaa-painel-menu-link {
         display: flex;
@@ -459,15 +461,15 @@
         border: 0;
         border-radius: 5px;
         background: none;
-        color: #222222;
+        color: var(--su-texto);
         font-size: 11px;
         line-height: 1.25;
         text-align: left;
         cursor: pointer;
       }
       #${SIDEBAR_ID} .sigaa-painel-menu-link:hover {
-        background: #C6D3EF;
-        color: #003395;
+        background: var(--su-realce);
+        color: var(--su-link);
       }
       #${SIDEBAR_ID} .sigaa-painel-menu-link-text { white-space: normal; }
       #${SIDEBAR_ID} .sigaa-painel-folder--nested {
@@ -488,22 +490,22 @@
         flex-direction: column;
         gap: 8px;
         padding: 12px 14px 14px;
-        background: #FFFFFF;
-        border-top: 1px solid #C4D2EB;
+        background: var(--su-fundo);
+        border-top: 1px solid var(--su-borda);
       }
       #${SIDEBAR_ID} .sigaa-painel-footer .sair-sistema a {
         display: block;
         padding: 8px;
         border-radius: 7px;
-        background: #404E82;
-        color: #FEF9DC;
+        background: var(--su-acento);
+        color: var(--su-no-acento);
         font-size: 11px;
         font-weight: 800;
         letter-spacing: .6px;
         text-align: center;
         text-decoration: none;
       }
-      #${SIDEBAR_ID} .sigaa-painel-footer .sair-sistema a:hover { background: #4E5E9A; }
+      #${SIDEBAR_ID} .sigaa-painel-footer .sair-sistema a:hover { filter: brightness(1.12); }
 
       #${SIDEBAR_ID} .sigaa-painel-resizer {
         position: absolute;
@@ -524,21 +526,177 @@
         height: 44px;
         margin-top: -22px;
         border-radius: 2px;
-        background: #C4D2EB;
+        background: var(--su-borda);
       }
       #${SIDEBAR_ID} .sigaa-painel-resizer:hover::after,
-      #${SIDEBAR_ID} .sigaa-painel-resizer:focus-visible::after { background: #404E82; }
+      #${SIDEBAR_ID} .sigaa-painel-resizer:focus-visible::after { background: var(--su-acento); }
       #${SIDEBAR_ID} .sigaa-painel-resizer:focus-visible {
-        outline: 2px solid #404E82;
+        outline: 2px solid var(--su-acento);
         outline-offset: -2px;
       }
-      html.${DARK_CLASS} #${SIDEBAR_ID} {
-        filter: invert(1) hue-rotate(180deg);
-      }
-      html.${DARK_CLASS} #${SIDEBAR_ID} .sigaa-painel-nav {
-        scrollbar-color: #555 #111;
-      }
       html.sigaa-painel-resizing body { user-select: none; }
+
+      /* ---------- barra no topo ---------- */
+      html.${TOPO_CLASS} #cabecalho,
+      html.${TOPO_CLASS} #menu-dropdown { display: none !important; }
+      html.${TOPO_CLASS} body { padding-top: var(--sigaa-topo-h, 52px) !important; }
+      html.${TOPO_CLASS} { scroll-padding-top: calc(var(--sigaa-topo-h, 52px) + 8px); }
+
+      #${TOPO_ID}, #${TOPO_ID} * { box-sizing: border-box; }
+      #${TOPO_ID} {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 9000;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+        min-height: 52px;
+        padding: 6px 14px 6px 56px;
+        background: var(--su-topo);
+        box-shadow: 0 2px 12px rgba(10, 20, 40, .22);
+        color: #fff;
+        font: 500 13px/1.3 var(--su-fonte);
+        text-align: left;
+      }
+      #${TOPO_ID} a, #${TOPO_ID} summary, #${TOPO_ID} button { font: inherit; text-decoration: none; cursor: pointer; }
+      #${TOPO_ID} .sigaa-topo-marca {
+        padding: 7px 6px;
+        border-radius: 7px;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      #${TOPO_ID} .sigaa-topo-nav {
+        display: flex;
+        flex: 1 1 auto;
+        flex-wrap: wrap;
+        gap: 2px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      #${TOPO_ID} .sigaa-topo-fim { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+      #${TOPO_ID} ul.sigaa-topo-nav li { width: auto !important; margin: 0; padding: 0; float: none; }
+
+      /* itens de primeiro nível */
+      #${TOPO_ID} .sigaa-topo-nav > .sigaa-painel-folder > summary,
+      #${TOPO_ID} .sigaa-topo-nav > .sigaa-painel-menu-link,
+      #${TOPO_ID} ul.sigaa-topo-nav a,
+      #${TOPO_ID} .sigaa-topo-usuario > summary,
+      #${TOPO_ID} .sair-sistema a {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 10px;
+        background: transparent;
+        border: 0;
+        border-radius: 7px;
+        color: #fff;
+        list-style: none;
+        white-space: nowrap;
+      }
+      #${TOPO_ID} summary::-webkit-details-marker { display: none; }
+      #${TOPO_ID} .sigaa-topo-nav > .sigaa-painel-folder > summary:hover,
+      #${TOPO_ID} .sigaa-topo-nav > .sigaa-painel-menu-link:hover,
+      #${TOPO_ID} ul.sigaa-topo-nav a:hover,
+      #${TOPO_ID} .sigaa-topo-marca:hover,
+      #${TOPO_ID} .sigaa-topo-usuario > summary:hover,
+      #${TOPO_ID} .sair-sistema a:hover,
+      #${TOPO_ID} .sigaa-topo-nav > details[open] > summary,
+      #${TOPO_ID} .sigaa-topo-usuario[open] > summary { background: rgba(255, 255, 255, .16); }
+      #${TOPO_ID} :is(a, summary, button):focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+
+      #${TOPO_ID} summary::after {
+        content: '';
+        width: 6px;
+        height: 6px;
+        margin: -3px 2px 0 auto;
+        border: solid currentColor;
+        border-width: 0 1.6px 1.6px 0;
+        opacity: .75;
+        transform: rotate(45deg);
+        transition: transform .15s ease;
+      }
+      #${TOPO_ID} details[open] > summary::after { transform: translateY(3px) rotate(225deg); }
+
+      /* menus suspensos */
+      #${TOPO_ID} details { position: relative; }
+      #${TOPO_ID} .sigaa-topo-nav > details > .sigaa-painel-folder-body,
+      #${TOPO_ID} .sigaa-topo-suspenso {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        width: max-content;
+        min-width: 220px;
+        max-width: min(360px, calc(100vw - 24px));
+        max-height: calc(100vh - 90px);
+        overflow-y: auto;
+        padding: 6px;
+        background: var(--su-fundo);
+        border: 1px solid var(--su-borda);
+        border-radius: 10px;
+        box-shadow: 0 12px 34px rgba(10, 20, 40, .28);
+        color: var(--su-texto);
+      }
+      #${TOPO_ID} .sigaa-topo-suspenso { right: 0; left: auto; }
+      #${TOPO_ID} .sigaa-painel-folder-body .sigaa-painel-menu-link,
+      #${TOPO_ID} .sigaa-painel-folder--nested > summary,
+      #${TOPO_ID} .sigaa-topo-suspenso li a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 7px 9px;
+        background: none;
+        border: 0;
+        border-radius: 6px;
+        color: var(--su-texto);
+        list-style: none;
+        text-align: left;
+      }
+      #${TOPO_ID} .sigaa-painel-folder-body .sigaa-painel-menu-link:hover,
+      #${TOPO_ID} .sigaa-painel-folder--nested > summary:hover,
+      #${TOPO_ID} .sigaa-topo-suspenso li a:hover { background: var(--su-realce); color: var(--su-link); }
+      #${TOPO_ID} .sigaa-painel-folder--nested > .sigaa-painel-folder-body {
+        margin: 2px 0 4px 16px;
+        padding-left: 6px;
+        border-left: 2px solid var(--su-borda);
+      }
+      #${TOPO_ID} .sigaa-painel-menu-icon { display: inline-flex; flex: 0 0 16px; }
+      #${TOPO_ID} .sigaa-painel-menu-icon:empty { display: none; }
+      #${TOPO_ID} .sigaa-painel-menu-icon img { width: 16px; height: 16px; object-fit: contain; }
+
+      /* usuário, sessão e sair */
+      #${TOPO_ID} .sigaa-topo-nome { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+      #${TOPO_ID} .sigaa-topo-dados {
+        padding: 6px 9px 10px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--su-borda);
+      }
+      #${TOPO_ID} .sigaa-topo-dados strong { display: block; font-weight: 700; }
+      #${TOPO_ID} .sigaa-topo-dados span { display: block; color: var(--su-suave); font-size: 12px; }
+      #${TOPO_ID} .sigaa-topo-suspenso ul { margin: 0; padding: 0; list-style: none; }
+      #${TOPO_ID} .sigaa-topo-suspenso li { width: auto !important; margin: 0; float: none; }
+      #${TOPO_ID} #tempoSessao {
+        position: static;
+        width: auto;
+        height: auto;
+        padding: 0 4px;
+        color: rgba(255, 255, 255, .88);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      #${TOPO_ID} .sair-sistema a { border: 1px solid rgba(255, 255, 255, .4); font-weight: 600; }
+      @media print {
+        #${TOPO_ID}, #${SIDEBAR_ID} { display: none !important; }
+        html.${TOPO_CLASS} body, html.${ROOT_CLASS} body { padding: 0 !important; }
+      }
     `;
   }
 
@@ -548,16 +706,6 @@
     style.id = CSS_ID;
     style.textContent = css();
     document.head.appendChild(style);
-  }
-
-  function syncDark() {
-    document.documentElement.classList.toggle(DARK_CLASS, !!document.getElementById('my-dark-mode'));
-  }
-
-  function observarDark() {
-    syncDark();
-    if (typeof MutationObserver !== 'function') return;
-    new MutationObserver(syncDark).observe(document.documentElement, { childList: true });
   }
 
   function montar() {
@@ -606,7 +754,119 @@
     return aside;
   }
 
-  function ativar() {
+  /* ---------- barra no topo ---------- */
+
+  function ligado() {
+    return !!document.getElementById('cabecalho') && !!document.getElementById('menu-usuario') && !isTurmaVirtual();
+  }
+
+  function nomeCurto(nome) {
+    const partes = nome.toLowerCase().split(' ').filter(Boolean);
+    const curto = partes.length > 1 ? [partes[0], partes[partes.length - 1]] : partes;
+    return curto.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+  }
+
+  function montarTopo() {
+    const barra = criar('header');
+    barra.id = TOPO_ID;
+    const marca = criar('a', 'sigaa-topo-marca', 'SIGAA');
+    marca.href = HOME_URL;
+    marca.title = 'Página inicial';
+    barra.appendChild(marca);
+
+    const itens = Array.from(document.querySelectorAll('#menu-usuario li'));
+    const secaoMenu = montarMenu();
+    const fim = criar('div', 'sigaa-topo-fim');
+
+    // Com menu do portal, os botões vão para o menu do usuário; sem ele,
+    // ocupam a barra.
+    let listaUsuario = null;
+    if (secaoMenu) {
+      const nav = secaoMenu.querySelector('.sigaa-painel-menu');
+      const alvo = criar('nav', 'sigaa-topo-nav');
+      Array.from(nav.children).forEach((item) => alvo.appendChild(item));
+      barra.appendChild(alvo);
+      listaUsuario = criar('ul');
+      itens.forEach((li) => mover(li, listaUsuario));
+    } else {
+      const lista = criar('ul', 'sigaa-topo-nav');
+      itens.forEach((li) => mover(li, lista));
+      barra.appendChild(lista);
+    }
+
+    const sessao = document.getElementById('tempoSessao');
+    if (sessao) mover(sessao, fim);
+
+    const info = document.getElementById('info-usuario');
+    const nome = limparTexto(info && info.querySelector('.usuario'));
+    const dados = [info && info.querySelector('.unidade'), info && info.querySelector('.periodo-atual')]
+      .map(limparTexto).filter(Boolean);
+    if (nome || listaUsuario) {
+      const usuario = criar('details', 'sigaa-topo-usuario');
+      const resumo = criar('summary');
+      resumo.appendChild(criar('span', 'sigaa-topo-nome', nome ? nomeCurto(nome) : 'Conta'));
+      usuario.appendChild(resumo);
+      const caixa = criar('div', 'sigaa-topo-suspenso');
+      const cartao = criar('div', 'sigaa-topo-dados');
+      if (nome) cartao.appendChild(criar('strong', '', nome));
+      dados.forEach((d) => cartao.appendChild(criar('span', '', d)));
+      caixa.appendChild(cartao);
+      if (listaUsuario) caixa.appendChild(listaUsuario);
+      usuario.appendChild(caixa);
+      fim.appendChild(usuario);
+    }
+
+    const sair = document.querySelector('#info-sistema .sair-sistema');
+    if (sair) mover(sair, fim);
+    barra.appendChild(fim);
+    return barra;
+  }
+
+  function fecharMenus(exceto) {
+    const barra = document.getElementById(TOPO_ID);
+    if (!barra) return;
+    barra.querySelectorAll('details[open]').forEach((d) => {
+      if (!exceto || !d.contains(exceto)) d.open = false;
+    });
+  }
+
+  function aoClicar(e) {
+    // Clique num item final também fecha: a ação do SIGAA pode não recarregar.
+    const alvo = e.target;
+    const acao = alvo && alvo.closest && alvo.closest('.sigaa-painel-menu-link, a');
+    fecharMenus(acao ? null : alvo);
+  }
+
+  function aoTeclar(e) {
+    if (e.key !== 'Escape') return;
+    const barra = document.getElementById(TOPO_ID);
+    const aberto = barra && barra.querySelector('details[open]');
+    if (!aberto) return;
+    fecharMenus(null);
+    aberto.querySelector('summary').focus();
+  }
+
+  let medidor = null;
+
+  function ativarTopo() {
+    if (!ligado() || document.getElementById(TOPO_ID)) return;
+    injetarCss();
+    const root = document.documentElement;
+    const barra = montarTopo();
+    root.appendChild(barra);
+    root.classList.add(TOPO_CLASS);
+    // A barra quebra em duas linhas em janelas estreitas: o body acompanha.
+    const medir = () => root.style.setProperty('--sigaa-topo-h', barra.offsetHeight + 'px');
+    medir();
+    if (typeof ResizeObserver === 'function') {
+      medidor = new ResizeObserver(medir);
+      medidor.observe(barra);
+    }
+    document.addEventListener('click', aoClicar);
+    document.addEventListener('keydown', aoTeclar);
+  }
+
+  function ativarLateral() {
     if (!isHome() || document.getElementById(SIDEBAR_ID)) return;
     if (!document.getElementById('cabecalho')) return;
     injetarCss();
@@ -614,30 +874,37 @@
     const aside = montar();
     document.documentElement.appendChild(aside);
     document.documentElement.classList.add(ROOT_CLASS);
-    syncDark();
     const resizer = aside.querySelector('.sigaa-painel-resizer');
     if (resizer) ligarResize(resizer);
   }
 
   function desativar() {
     soltarResize();
-    const aside = document.getElementById(SIDEBAR_ID);
-    if (aside) {
-      restaurar();
-      aside.remove();
-    }
-    document.documentElement.classList.remove(ROOT_CLASS);
-    document.documentElement.style.removeProperty('--sigaa-painel-w');
+    if (medidor) medidor.disconnect();
+    medidor = null;
+    document.removeEventListener('click', aoClicar);
+    document.removeEventListener('keydown', aoTeclar);
+    restaurar();
+    [SIDEBAR_ID, TOPO_ID].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+    const root = document.documentElement;
+    root.classList.remove(ROOT_CLASS, TOPO_CLASS);
+    root.style.removeProperty('--sigaa-painel-w');
+    root.style.removeProperty('--sigaa-topo-h');
+  }
+
+  function aplicar() {
+    desativar();
+    const menu = getMenu();
+    if (menu === 'lateral') ativarLateral();
+    else if (menu === 'topo') ativarTopo();
   }
 
   function init() {
-    if (!isHome()) return;
-    observarDark();
-    if (getAtivo()) ativar();
-    document.addEventListener(EVENTO, (e) => {
-      if (e && e.detail && e.detail.ativo) ativar();
-      else desativar();
-    });
+    aplicar();
+    document.addEventListener(EVENTO, aplicar);
   }
 
   // ponytail: export só para o check Node; no browser não expõe nada
@@ -645,7 +912,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
   } else {
-    window.SIGAAUtilsPainelHome = { ativar, desativar, isHome };
+    window.SIGAAUtilsPainelHome = { aplicar, desativar, isHome };
     init();
   }
 })();

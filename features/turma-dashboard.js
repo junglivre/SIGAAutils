@@ -8,10 +8,9 @@
    A detecção é estrutural (#baseLayout + #barraEsquerda +
    #conteudo + #formMenu); #barraDireita e o centro são
    opcionais. O layout usa o myLayout da própria página, com
-   fallback CSS. O estado do dark mode é o <style
-   id="my-dark-mode"> no documentElement; a gaveta fica no body
-   (para o filter inverter os painéis) e o backdrop/botão <
-   ficam fora do body. Módulo independente, sem SIGAAUtils.
+   fallback CSS. O modo escuro vem do core/dark-mode.js, que
+   adapta as cores daqui; a gaveta fica no body e o botão < no
+   documentElement. Módulo independente, sem SIGAAUtils.
    Registrado no manifest.json (document_idle).
    ========================================================= */
 (function () {
@@ -106,8 +105,8 @@
     /* ---------- marca ---------- */
     #${BRAND_ID} {
       flex: 0 0 auto;
-      padding: 16px 16px 15px;
-      background: linear-gradient(135deg, #15428B 0%, #245CA6 100%);
+      padding: 16px 16px 15px 56px; /* a logo da extensão fica no canto */
+      background: var(--su-cabecalho);
       color: #fff;
       border-bottom: 1px solid #D6E0EE;
     }
@@ -122,7 +121,7 @@
       margin-top: 2px;
       font-size: 10px;
       line-height: 1.35;
-      color: #D7E4F7;
+      color: #dcdfe6;
     }
     #${BRAND_ID} .sigaa-turma-brand-title {
       margin-top: 9px;
@@ -135,7 +134,7 @@
       margin-top: 6px;
       font-size: 11px;
       line-height: 1.35;
-      color: #D7E4F7;
+      color: #dcdfe6;
     }
     html.${ROOT_CLASS} #barraEsquerda .sigaa-turma-menu-title { display: none !important; }
 
@@ -165,26 +164,26 @@
       transition: background-color .15s ease, border-color .15s ease, color .15s ease;
     }
     .sigaa-turma-action:focus-visible {
-      outline: 2px solid #15428B;
+      outline: 2px solid var(--su-acento);
       outline-offset: 2px;
     }
     .sigaa-turma-action-back {
-      color: #15428B;
+      color: var(--su-acento);
       background: #fff;
       border-color: #C7D4E6;
     }
-    .sigaa-turma-action-back:hover { background: #EEF4FF; }
+    .sigaa-turma-action-back:hover { background: var(--su-realce); }
     .sigaa-turma-action-exit,
     .sigaa-turma-action-exit:visited,
     .sigaa-turma-action-exit:hover,
     .sigaa-turma-action-exit:focus {
-      color: #fff !important;
+      color: var(--su-no-acento) !important;
     }
     .sigaa-turma-action-exit {
-      background: #15428B;
-      border-color: #15428B;
+      background: var(--su-acento);
+      border-color: var(--su-acento);
     }
-    .sigaa-turma-action-exit:hover { background: #1E5AA8; border-color: #1E5AA8; }
+    .sigaa-turma-action-exit:hover { filter: brightness(1.1); }
 
     /* ---------- menu ---------- */
     html.${ROOT_CLASS} #barraEsquerda .rich-panelbar,
@@ -220,7 +219,7 @@
     html.${ROOT_CLASS} #barraEsquerda .rich-panelbar-header:focus-visible,
     html.${ROOT_CLASS} #barraEsquerda .rich-panelbar-header-act:focus-visible,
     html.${ROOT_CLASS} #barraEsquerda .itemMenu:focus-visible {
-      outline: 2px solid #15428B;
+      outline: 2px solid var(--su-acento);
       outline-offset: -2px;
     }
     html.${ROOT_CLASS} #barraEsquerda .rich-panelbar-header::after,
@@ -289,12 +288,12 @@
       cursor: pointer;
     }
     html.${ROOT_CLASS} #barraEsquerda .rich-panelbar-content a:hover .itemMenu {
-      background: #EEF4FF !important;
-      color: #1D4ED8 !important;
+      background: var(--su-realce) !important;
+      color: var(--su-link) !important;
     }
     html.${ROOT_CLASS} #barraEsquerda .sigaa-turma-active .itemMenu {
-      background: #EEF4FF !important;
-      color: #1D4ED8 !important;
+      background: var(--su-realce) !important;
+      color: var(--su-link) !important;
       font-weight: 700 !important;
     }
     html.${ROOT_CLASS} #barraEsquerda .sigaa-turma-group[${GROUP_ATTR}="turma"] > .rich-panelbar-header,
@@ -330,7 +329,7 @@
       padding: 0 !important;
       font-size: 15px !important;
       line-height: 1.35;
-      color: #15428B !important;
+      color: var(--su-acento) !important;
       border: 0 !important;
       background: none !important;
     }
@@ -367,8 +366,8 @@
       margin-left: 8px;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #EEF4FF;
-      color: #1D4ED8;
+      background: var(--su-realce);
+      color: var(--su-link);
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: .2px;
@@ -397,7 +396,7 @@
       padding: 16px 18px 12px;
       font-size: 13px;
       font-weight: 700;
-      color: #15428B;
+      color: var(--su-acento);
       border-bottom: 1px solid #DCE6F2;
     }
     #${DRAWER_ID} .sigaa-turma-drawer-body {
@@ -431,13 +430,13 @@
       border: 1px solid #C7D4E6;
       border-right: 0;
       border-radius: 10px 0 0 10px;
-      background: #15428B;
-      color: #fff;
+      background: var(--su-acento);
+      color: var(--su-no-acento);
       font-size: 20px;
       line-height: 1;
       cursor: pointer;
     }
-    #${TOGGLE_ID}:hover { background: #1E5AA8; }
+    #${TOGGLE_ID}:hover { filter: brightness(1.1); }
     html.${ROOT_CLASS}.sigaa-turma-drawer-open #${TOGGLE_ID} {
       right: 340px;
       transform: rotate(180deg);
@@ -454,13 +453,13 @@
       position: relative;
       padding: 10px 34px 10px 12px !important;
       font-size: 12px !important;
-      color: #15428B !important;
+      color: var(--su-acento) !important;
       background: #EAF0F9 !important;
       border: 0 !important;
       cursor: pointer;
     }
     #${DRAWER_ID} .rich-stglpanel-header:focus-visible {
-      outline: 2px solid #15428B;
+      outline: 2px solid var(--su-acento);
       outline-offset: -2px;
     }
     #${DRAWER_ID} .rich-stglpanel-header .rich-stglpanel-marker { display: none !important; }
@@ -489,14 +488,6 @@
       padding: 12px !important;
     }
 
-    /* ---------- temas ---------- */
-    html.${ROOT_CLASS}.sigaa-turma-dark #${TOGGLE_ID} {
-      background: #0F172A;
-      color: #E2E8F0;
-      border-color: #334155;
-    }
-    html.${ROOT_CLASS}.sigaa-turma-dark #${BACKDROP_ID} { background: rgba(248, 250, 252, .45); }
-
     @media (max-width: 1100px) {
       #${DRAWER_ID} { width: 320px; }
       html.${ROOT_CLASS}.sigaa-turma-drawer-open #${TOGGLE_ID} { right: 320px; }
@@ -505,10 +496,6 @@
 
   function byId(id) {
     return document.getElementById(id);
-  }
-
-  function isDark() {
-    return !!byId('my-dark-mode');
   }
 
   function injectStyle() {
@@ -897,17 +884,6 @@
     });
   }
 
-  /* ---------- tema ---------- */
-  function syncDark() {
-    document.documentElement.classList.toggle('sigaa-turma-dark', isDark());
-  }
-
-  function observeDark() {
-    if (typeof MutationObserver !== 'function' || !document.documentElement) return;
-    var observer = new MutationObserver(syncDark);
-    observer.observe(document.documentElement, { childList: true });
-  }
-
   /* ---------- boot ---------- */
   function init() {
     var root = document.documentElement;
@@ -922,8 +898,6 @@
     addMenuActions();
     initCenter();
     initDrawer();
-    syncDark();
-    observeDark();
   }
 
   // ponytail: export só para o check Node (tests/turma-dashboard-check.js); browser ignora

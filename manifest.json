@@ -3,49 +3,86 @@
   "name": "SIGAA utils",
   "version": "1.7.1",
   "description": "Utilitários para o SIGAA e a Central de Eventos do IFC",
-  "permissions": ["notifications"],
+  "permissions": [
+    "notifications"
+  ],
   "background": {
     "service_worker": "background/notificacoes.js"
   },
   "content_scripts": [
     {
-      "matches": ["https://sig.ifc.edu.br/*"],
-      "js": ["core/interruptor.js"],
+      "matches": [
+        "https://sig.ifc.edu.br/*"
+      ],
+      "css": [
+        "core/tema.css",
+        "core/modulos.css",
+        "core/fundos.css",
+        "lib/sweetalert2.min.css",
+        "core/animacoes.css",
+        "core/carregamento.css"
+      ],
+      "js": [
+        "core/interruptor.js",
+        "core/carregamento.js",
+        "core/wallpaper.js",
+        "core/fire.js",
+        "lib/lucide-icones.js",
+        "core/icones.js",
+        "core/dark-mode.js",
+        "lib/sweetalert2.min.js",
+        "core/dialogos.js"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://sig.ifc.edu.br/sigaa/expirada.jsp*"],
-      "js": ["core/alerta-sessao.js"],
+      "matches": [
+        "https://sig.ifc.edu.br/*"
+      ],
+      "js": [
+        "core/dialogos-pagina.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": ["https://sig.ifc.edu.br/*"],
-      "css": ["core/carregamento.css"],
-      "js": ["core/carregamento.js"],
-      "run_at": "document_start"
+      "matches": [
+        "https://sig.ifc.edu.br/sigaa/expirada.jsp*"
+      ],
+      "js": [
+        "core/alerta-sessao.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
     },
     {
-      "matches": ["https://sig.ifc.edu.br/*"],
-      "css": ["core/style.css"],
+      "matches": [
+        "https://sig.ifc.edu.br/*"
+      ],
+      "css": [
+        "core/style.css",
+        "core/painel.css",
+        "core/boletim.css"
+      ],
       "js": [
-        "core/dark-mode.js",
-        "core/wallpaper.js",
-        "core/fire.js",
         "features/notas.js",
         "core/settings-ui.js",
         "core/login-auto.js",
         "features/calendario.js",
+        "features/modulos.js",
         "features/menu-animacao.js",
         "features/horario.js",
         "features/progresso-ano-letivo.js",
         "features/notas-home.js",
+        "features/boletim-export.js",
+        "features/boletim.js",
         "features/layout-home.js",
         "features/notas-alteradas.js",
         "features/painel-home.js",
         "features/forum-imagens.js",
         "features/turma-dashboard.js",
-        "core/atualizacao.js"
+        "core/atualizacao.js",
+        "core/pronto.js"
       ],
       "run_at": "document_idle"
     },
@@ -54,14 +91,23 @@
         "https://centraldeeventos.ifc.edu.br/participante/*",
         "https://centraldeeventos.ifc.edu.br/evento/login*"
       ],
-      "js": ["lib/zip.js", "features/eventos-certificados.js"],
+      "js": [
+        "lib/zip.js",
+        "features/eventos-certificados.js"
+      ],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["images/*", "content/horarios/fotos/*", "content/horarios/index.json"],
-      "matches": ["https://sig.ifc.edu.br/*"]
+      "resources": [
+        "images/*",
+        "content/horarios/fotos/*",
+        "content/horarios/index.json"
+      ],
+      "matches": [
+        "https://sig.ifc.edu.br/*"
+      ]
     }
   ]
 }

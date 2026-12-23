@@ -1,25 +1,24 @@
 /* =========================================================
-   Interface e boot do SIGAA utils.
-   Último script listado no manifest.json: consome os módulos
-   dark-mode.js, wallpaper.js e fire.js via SIGAAUtils (já
-   carregados). Constrói o botão ⚙, o painel de
-   configurações e os rádios de papeis de parede
-   pré-definidos (array PRESETS, visíveis só sem papel
-   personalizado), e restaura as preferências salvas em
-   localStorage (sigaa_utils_*). Botão e painel são anexados
-   ao document.documentElement — o filter do modo escuro no
-   body quebraria o position: fixed deles.
+   Painel de configurações do SIGAA utils.
+   Botão da logo + painel em três abas: Aparência, Fundo e
+   Ferramentas. Só desenha controles e guarda preferências
+   (sigaa_utils_* no localStorage); quem aplica cada uma é o
+   módulo dono: dark-mode.js (modo), wallpaper.js (fundo),
+   painel-home.js (menu), login-auto.js (login) e tema.css
+   (visual e cor), via SIGAAUtils ou evento.
+   Botão e painel são filhos do documentElement: ficam fora do
+   conteúdo do SIGAA. Estilos em core/painel.css.
    ========================================================= */
 (function () {
   'use strict';
 
-  const LS_DARK = 'sigaa_utils_modo_escuro'; // lido no boot (quem grava é o dark-mode.js)
-  const LS_PAPEL_ENABLED = 'sigaa_utils_papel_enabled';
-  const LS_PAPEL_URL = 'sigaa_utils_papel_url';
-  const LS_PRESET = 'sigaa_utils_papel_preset';
+  const LS_VISUAL = 'sigaa_utils_visual';
+  const LS_COR = 'sigaa_utils_cor';
+  const LS_MENU = 'sigaa_utils_menu';
   const LS_LOGIN_AUTO = 'sigaa_utils_login_auto';
   const LS_MELHOR_BOLETIM = 'sigaa_utils_melhor_boletim';
-  const LS_PAINEL_HOME = 'sigaa_utils_painel_home';
+  const LS_LOADING = 'sigaa_utils_loading';
+  const LS_ANIMACOES = 'sigaa_utils_animacoes';
   const LS_DESATIVADO = 'sigaa_utils_desativado';
   const CLASSE_BOLETIM = 'sigaa-melhor-boletim';
   const URL_EVENTOS = 'https://centraldeeventos.ifc.edu.br/participante/certificates/?sigaa-utils-baixar-todos=1#sigaa-utils-baixar-todos';
@@ -28,7 +27,19 @@
   const CHAVE_NOTAS_NOTIF = 'sigaa_utils_notas_notif';
   const CHAVE_NOTAS_SCAN = 'sigaa_utils_notas_scan';
   const CAMINHO_HOME_NOTAS = '/sigaa/portais/discente/discente.jsf';
-  const S = window.SIGAAUtils; // objeto compartilhado entre os módulos
+  const S = window.SIGAAUtils = window.SIGAAUtils || {}; // compartilhado entre os módulos
+  const root = document.documentElement;
+
+  // As cores em si ficam no core/tema.css, em :root[data-su-cor].
+  const CORES = [
+    { id: 'padrao', label: 'Padrão', cor: '#2f5bb7', escura: '#3ecf8e' },
+    { id: 'azul', label: 'Azul', cor: '#2f5bb7', escura: '#6ea3ff' },
+    { id: 'verde', label: 'Verde', cor: '#1d7a4a', escura: '#3ecf8e' },
+    { id: 'roxo', label: 'Roxo', cor: '#7443c4', escura: '#b18cff' },
+    { id: 'vinho', label: 'Vinho', cor: '#b23a5b', escura: '#ff7d9b' },
+    { id: 'laranja', label: 'Laranja', cor: '#b8560f', escura: '#ff9f4f' },
+    { id: 'grafite', label: 'Grafite', cor: '#4a5a72', escura: '#d3d5dc' },
+  ];
 
   // chrome.runtime.id só existe quando a extensão está carregada de fato.
   const EXTENSAO = (() => {
@@ -39,31 +50,52 @@
     }
   })();
 
-  // Papeis de parede pré-definidos (rádios do painel). Aparecem só quando o
-  // papel personalizado está desligado. Adicione { id, label } p/ crescer a lista.
-  const PRESETS = [
-    { id: 'nenhum', label: 'Nenhum' },
-    { id: 'fogo_roxo', label: 'Fogo Roxo' },
-  ];
+  /* ---------- preferências ---------- */
 
-  // Preset selecionado — lido pelo fire.js via updateFire. Nenhum é o padrão.
-  function getPreset() {
-    const v = localStorage.getItem(LS_PRESET);
-    return PRESETS.some((p) => p.id === v) ? v : 'nenhum';
+  function getVisual() {
+    return localStorage.getItem(LS_VISUAL) !== 'false';
   }
 
-  // Seleciona um preset: persiste e reconcilia o fogo (updateFire)
-  function setPreset(id) {
-    localStorage.setItem(LS_PRESET, id);
-    S.updateFire();
+  function setVisual(ativo) {
+    localStorage.setItem(LS_VISUAL, ativo ? 'true' : 'false');
+    root.classList.toggle('sigaa-tema', ativo);
+    S.readaptar();
   }
 
-  // Login Automático — lido pelo login-auto.js na tela de login
+  function getCor() {
+    const v = localStorage.getItem(LS_COR);
+    return CORES.some((c) => c.id === v) ? v : 'padrao';
+  }
+
+  function setCor(id) {
+    localStorage.setItem(LS_COR, id);
+    root.setAttribute('data-su-cor', id);
+    S.readaptar();
+  }
+
+  function getMenu() {
+    const v = localStorage.getItem(LS_MENU);
+    if (v === 'padrao' || v === 'lateral' || v === 'topo') return v;
+    return localStorage.getItem('sigaa_utils_painel_home') === 'true' ? 'lateral' : 'padrao';
+  }
+
+  // O feature lê a mesma chave e escuta o evento, sem depender do SIGAAUtils.
+  function setMenu(menu) {
+    localStorage.setItem(LS_MENU, menu);
+    document.dispatchEvent(new CustomEvent('sigaa-utils-menu'));
+  }
+
   function getLoginAuto() {
     return localStorage.getItem(LS_LOGIN_AUTO) === 'true';
   }
 
-  // Melhor boletim — as cores ficam no core/style.css sob a classe no <html>.
+  // Desligar apaga as credenciais do cofre (core/login-auto.js).
+  function setLoginAuto(ativo) {
+    localStorage.setItem(LS_LOGIN_AUTO, ativo ? 'true' : 'false');
+    if (!ativo && S.apagarLogin) S.apagarLogin();
+    document.dispatchEvent(new CustomEvent('sigaa-utils-login-auto'));
+  }
+
   // Padrão ligado: preserva o comportamento de quem já usa a extensão.
   function getMelhorBoletim() {
     return localStorage.getItem(LS_MELHOR_BOLETIM) !== 'false';
@@ -71,46 +103,115 @@
 
   function setMelhorBoletim(ativo) {
     localStorage.setItem(LS_MELHOR_BOLETIM, ativo ? 'true' : 'false');
-    document.documentElement.classList.toggle(CLASSE_BOLETIM, !!ativo);
+    root.classList.toggle(CLASSE_BOLETIM, !!ativo);
   }
 
-  // Painel lateral da home — o feature lê a mesma chave e escuta o evento;
-  // não usamos SIGAAUtils para manter o módulo independente.
-  function getPainelHome() {
-    return localStorage.getItem(LS_PAINEL_HOME) === 'true';
+  // Padrão ligado; a tela em si é do core/carregamento.js.
+  function getLoading() {
+    return localStorage.getItem(LS_LOADING) !== 'false';
   }
 
-  function setPainelHome(ativo) {
-    localStorage.setItem(LS_PAINEL_HOME, ativo ? 'true' : 'false');
-    if (typeof document.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
-      document.dispatchEvent(new CustomEvent('sigaa-utils-painel-home', { detail: { ativo: !!ativo } }));
-    }
+  function setLoading(ativo) {
+    localStorage.setItem(LS_LOADING, ativo ? 'true' : 'false');
   }
 
-  // Interruptor geral: com a chave ligada os módulos saem antes de tocar no
-  // site (core/interruptor.js + guard em cada módulo). Só o ⚙ e o próprio
-  // checkbox ficam; desmarcar recarrega a página com tudo de volta.
+  function getAnimacoes() {
+    return localStorage.getItem(LS_ANIMACOES) !== 'false';
+  }
+
+  function setAnimacoes(ativo) {
+    localStorage.setItem(LS_ANIMACOES, ativo ? 'true' : 'false');
+    root.classList.toggle('sigaa-anima', ativo);
+  }
+
+  // Troca de aparência suave: um véu da cor antiga cobre a página e esmaece.
+  // Não é View Transition porque ela engole os cliques enquanto dura.
+  function suave(fn) {
+    return (valor) => {
+      if (getAnimacoes()) {
+        const antigo = document.getElementById('sigaa-veu');
+        if (antigo) antigo.remove();
+        const veu = document.createElement('div');
+        veu.id = 'sigaa-veu';
+        veu.style.background = getComputedStyle(root).getPropertyValue('--su-pagina');
+        veu.addEventListener('animationend', () => veu.remove());
+        setTimeout(() => veu.remove(), 600); // "reduzir movimento": não há animationend
+        root.appendChild(veu);
+      }
+      fn(valor);
+    };
+  }
+
   function isDesativado() {
     try { return localStorage.getItem(LS_DESATIVADO) === 'true'; } catch (e) { return false; }
   }
 
-  window.SIGAAUtils = window.SIGAAUtils || {};
-  Object.assign(window.SIGAAUtils, {
-    setPreset, getPreset, getLoginAuto, getMelhorBoletim, setMelhorBoletim,
-    getPainelHome, setPainelHome,
+  Object.assign(S, {
+    getVisual, setVisual, getCor, setCor, getMenu, setMenu,
+    getLoginAuto, setLoginAuto, getMelhorBoletim, setMelhorBoletim,
   });
 
-  function anexarNoRoot(el) {
-    // ponytail: botão/painel/camada fora do body — o filter do modo escuro
-    // quebraria o position: fixed deles (containing block = body)
-    document.documentElement.appendChild(el);
+  /* ---------- peças do painel ---------- */
+
+  function criar(tag, classe, texto) {
+    const el = document.createElement(tag);
+    if (classe) el.className = classe;
+    if (texto != null) el.textContent = texto;
+    return el;
   }
 
-  function criarTituloSecao(texto) {
-    const titulo = document.createElement('h3');
-    titulo.className = 'settings-section-title';
-    titulo.textContent = texto;
-    return titulo;
+  function criarInterruptor(rotulo, dica, ligado, aoMudar) {
+    const label = criar('label', 'settings-item');
+    const textos = criar('span', 'settings-textos');
+    textos.appendChild(criar('span', 'settings-rotulo', rotulo));
+    if (dica) textos.appendChild(criar('span', 'settings-dica', dica));
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.className = 'settings-switch';
+    check.setAttribute('role', 'switch');
+    check.checked = ligado;
+    check.addEventListener('change', () => aoMudar(check.checked));
+    label.append(textos, check);
+    label.check = check;
+    return label;
+  }
+
+  // Grupo de rádios nativos (setas do teclado funcionam sem código extra).
+  function criarEscolha(titulo, classe, nome, opcoes, atual, aoMudar, montar) {
+    const grupo = criar('fieldset', 'settings-escolha ' + classe);
+    grupo.appendChild(criar('legend', 'settings-rotulo', titulo));
+    const caixa = criar('div', 'settings-opcoes');
+    opcoes.forEach((op) => {
+      const label = criar('label', 'settings-opcao');
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = nome;
+      radio.value = op.id;
+      radio.checked = op.id === atual;
+      radio.addEventListener('change', () => { if (radio.checked) aoMudar(op.id); });
+      label.appendChild(radio);
+      if (montar) montar(label, op);
+      label.appendChild(criar('span', 'settings-opcao-texto', op.label));
+      caixa.appendChild(label);
+    });
+    grupo.appendChild(caixa);
+    return grupo;
+  }
+
+  function criarAjuste(rotulo, nome, unidade) {
+    const [, min, max] = S.AJUSTES[nome];
+    const label = criar('label', 'settings-ajuste');
+    const valor = criar('output', 'settings-valor');
+    const range = document.createElement('input');
+    range.type = 'range';
+    range.min = String(min);
+    range.max = String(max);
+    range.value = String(S.getAjuste(nome));
+    const mostrar = () => { valor.textContent = range.value + unidade; };
+    range.addEventListener('input', () => { mostrar(); S.setAjuste(nome, Number(range.value)); });
+    mostrar();
+    label.append(criar('span', 'settings-rotulo', rotulo), valor, range);
+    return label;
   }
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -230,12 +331,236 @@
     window.location.assign(CAMINHO_HOME_NOTAS);
   }
 
+  /* ---------- abas ---------- */
+
+  function abaAparencia() {
+    const aba = criar('div');
+    aba.appendChild(criarInterruptor('Visual moderno', 'Novo estilo para telas, tabelas e formulários',
+      getVisual(), suave(setVisual)));
+    aba.appendChild(criarEscolha('Modo', 'settings-segmentos', 'sigaa-utils-modo', [
+      { id: 'claro', label: 'Claro' },
+      { id: 'escuro', label: 'Escuro' },
+      { id: 'auto', label: 'Sistema' },
+    ], S.getModo(), suave(S.setModo)));
+    aba.appendChild(criarEscolha('Cor de destaque', 'settings-cores', 'sigaa-utils-cor', CORES, getCor(), suave(setCor),
+      (label, op) => {
+        label.title = op.label;
+        label.style.setProperty('--cor', op.id === 'padrao' ? 'linear-gradient(90deg, ' + op.cor + ' 50%, ' + op.escura + ' 50%)' : op.cor);
+        label.style.setProperty('--cor-escura', op.id === 'padrao' ? 'linear-gradient(90deg, ' + op.cor + ' 50%, ' + op.escura + ' 50%)' : op.escura);
+        label.style.setProperty('--anel', op.cor);
+        label.style.setProperty('--anel-escuro', op.escura);
+        label.appendChild(criar('span', 'settings-amostra'));
+      }));
+    aba.appendChild(criarEscolha('Menu', 'settings-segmentos', 'sigaa-utils-menu', [
+      { id: 'padrao', label: 'Original' },
+      { id: 'lateral', label: 'Lateral' },
+      { id: 'topo', label: 'Topo' },
+    ], getMenu(), suave(setMenu)));
+    aba.appendChild(criar('p', 'settings-dica', 'O menu lateral aparece só na página inicial.'));
+    aba.appendChild(criarInterruptor('Ícones modernos', 'Troca os ícones do SIGAA; marcas e fotos ficam',
+      S.getIcones(), S.setIcones));
+    aba.appendChild(criarInterruptor('Notas coloridas', 'Destaca notas, faltas e situação no boletim',
+      getMelhorBoletim(), setMelhorBoletim));
+    aba.appendChild(criarInterruptor('Animações', 'Transições em páginas, menus e painéis',
+      getAnimacoes(), setAnimacoes));
+    aba.appendChild(criarInterruptor('Tela de carregamento', 'Cobre a página até o novo visual estar pronto',
+      getLoading(), setLoading));
+    return aba;
+  }
+
+  function abaFundo() {
+    const aba = criar('div');
+    const NOME = 'sigaa-utils-fundo';
+    const status = criar('p', 'settings-dica settings-status');
+    status.setAttribute('role', 'status');
+
+    const marcar = () => {
+      const atual = S.getFundo();
+      aba.querySelectorAll('input[name="' + NOME + '"]').forEach((r) => { r.checked = r.value === atual; });
+      aba.classList.toggle('settings-sem-fundo', atual === 'nenhum');
+      botaoArquivo.classList.toggle('settings-action-ativa', atual === 'arquivo');
+      url.classList.toggle('settings-action-ativa', atual === 'url');
+    };
+
+    ['Cores', 'Padrões', 'Animados'].forEach((grupo) => {
+      aba.appendChild(criarEscolha(grupo, 'settings-fundos', NOME,
+        S.FUNDOS.filter((f) => f.grupo === grupo), S.getFundo(),
+        suave((id) => { status.textContent = ''; S.setFundo(id); marcar(); }),
+        (label, op) => label.appendChild(criar('span', 'settings-miniatura su-fundo-' + op.id))));
+    });
+
+    aba.appendChild(criar('p', 'settings-rotulo', 'Sua imagem'));
+    const arquivo = document.createElement('input');
+    arquivo.type = 'file';
+    arquivo.accept = 'image/*';
+    arquivo.hidden = true;
+    const botaoArquivo = criar('button', 'settings-action', 'Escolher do computador');
+    botaoArquivo.type = 'button';
+    botaoArquivo.disabled = !EXTENSAO;
+    botaoArquivo.addEventListener('click', () => arquivo.click());
+    arquivo.addEventListener('change', () => {
+      const escolhido = arquivo.files[0];
+      arquivo.value = '';
+      if (!escolhido) return;
+      status.textContent = 'Preparando a imagem…';
+      S.setArquivoFundo(escolhido).then((ok) => {
+        status.textContent = ok ? '' : 'Não foi possível usar essa imagem.';
+        marcar();
+      });
+    });
+
+    const url = document.createElement('input');
+    url.type = 'url';
+    url.className = 'url-input';
+    url.placeholder = 'Ou cole o link de uma imagem';
+    url.setAttribute('aria-label', 'Link da imagem de fundo');
+    url.value = S.getUrlFundo();
+    url.addEventListener('change', () => {
+      const valor = url.value.trim();
+      if (!valor) {
+        if (S.getFundo() === 'url') S.setFundo('nenhum');
+        status.textContent = '';
+      } else {
+        status.textContent = S.setUrlFundo(valor) ? '' : 'O link precisa começar com http:// ou https://';
+      }
+      marcar();
+    });
+    // Reaplicar o mesmo link não dispara "change".
+    url.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && S.setUrlFundo(url.value.trim())) marcar();
+    });
+    aba.append(botaoArquivo, arquivo, url, status);
+
+    const ajustes = criar('div', 'settings-ajustes');
+    ajustes.append(
+      criarAjuste('Desfoque', 'desfoque', ' px'),
+      criarAjuste('Escurecer', 'escurecer', '%'),
+      criarAjuste('Opacidade da página', 'opacidade', '%')
+    );
+    ajustes.appendChild(criar('p', 'settings-dica', 'O desfoque não vale para o Fogo Roxo; a opacidade precisa do visual moderno.'));
+    aba.appendChild(ajustes);
+    marcar();
+    return aba;
+  }
+
+  function abaFerramentas(aoAbrir) {
+    const aba = criar('div');
+
+    const login = criarInterruptor('Login automático',
+      'Salve usuário e senha na tela de login. Ficam cifrados na extensão; desligar apaga os dois.',
+      getLoginAuto(), setLoginAuto);
+    document.addEventListener('sigaa-utils-login-auto', () => { login.check.checked = getLoginAuto(); });
+    aba.appendChild(login);
+
+    // Ferramenta: baixar todos os certificados dos eventos (só quando o
+    // content script roda no host da Central de Eventos).
+    if (EXTENSAO) {
+      const botaoEventos = criarBotaoFerramenta('Baixar certificados de eventos', 'diploma', 'certificados');
+      botaoEventos.onclick = async () => {
+        const ok = await S.confirmar(
+          'Ao continuar, você será levado para a página de eventos oficial do IFC '
+          + 'e a extensão vai rodar uma automação para baixar todos os certificados '
+          + 'dos seus eventos. Isso pode levar até dois minutos; não feche a aba e '
+          + 'não clique na página durante o download. Caso você não esteja logado, '
+          + 'faça login e a automação irá executar.',
+          { title: 'Baixar certificados', confirmButtonText: 'Continuar' }
+        );
+        if (!ok) return;
+        window.location.assign(URL_EVENTOS);
+      };
+      aba.appendChild(botaoEventos);
+    }
+
+    // Ferramenta: salvar a primeira varredura e depois verificar mudanças.
+    const botaoNotas = criarBotaoFerramenta(
+      temBaseNotas() ? 'Verificar notas alteradas' : 'Salvar notas', 'tabela', 'notas'
+    );
+    const podeNotificar = EXTENSAO
+      && typeof chrome !== 'undefined' && chrome.runtime
+      && typeof chrome.runtime.sendMessage === 'function';
+
+    botaoNotas.onclick = async () => {
+      const api = window.SIGAAUtilsNotasAlteradas;
+      if (api && typeof api.estaVarrendo === 'function' && api.estaVarrendo()) {
+        S.avisar('A verificação de notas já está em andamento.');
+        return;
+      }
+
+      const temBase = temBaseNotas();
+      const ok = await S.confirmar(temBase
+        ? 'Isso irá fazer várias requisições em diferentes páginas do SIGAA para pegar as notas e verificar se alguma delas mudou desde a última varredura. Pode demorar um pouco.'
+        : 'Isso irá fazer várias requisições em diferentes páginas do SIGAA para pegar as notas de todas as matérias e salvar a primeira varredura, para comparar depois. Pode demorar um pouco.',
+        { title: temBase ? 'Verificar notas' : 'Salvar notas', confirmButtonText: 'Continuar' });
+      if (!ok) return;
+
+      if (podeNotificar && !notificacoesNotasAtivas()) {
+        const ativar = await S.confirmar('Gostaria de ativar notificações para quando terminar?',
+          { confirmButtonText: 'Ativar', cancelButtonText: 'Agora não' });
+        if (ativar) {
+          try { localStorage.setItem(CHAVE_NOTAS_NOTIF, 'true'); } catch (e) { /* sem localStorage */ }
+        }
+      }
+
+      iniciarNotas();
+    };
+    aba.appendChild(botaoNotas);
+
+    function atualizarRotulo() {
+      botaoNotas.__rotulo.textContent = temBaseNotas() ? 'Verificar notas alteradas' : 'Salvar notas';
+    }
+    document.addEventListener('sigaa-utils-notas-atualizadas', atualizarRotulo);
+    aoAbrir.push(atualizarRotulo);
+    return aba;
+  }
+
+  function montarAbas(painel, abas) {
+    const lista = criar('div', 'settings-abas');
+    lista.setAttribute('role', 'tablist');
+    lista.setAttribute('aria-label', 'Seções');
+    const corpo = criar('div', 'settings-corpo');
+    const botoes = [];
+    const paineis = [];
+
+    const ativar = (i, focar) => {
+      botoes.forEach((b, n) => {
+        b.setAttribute('aria-selected', String(n === i));
+        b.tabIndex = n === i ? 0 : -1;
+        paineis[n].hidden = n !== i;
+      });
+      corpo.scrollTop = 0;
+      if (focar) botoes[i].focus();
+    };
+
+    abas.forEach(([titulo, conteudo], i) => {
+      const b = criar('button', 'settings-aba', titulo);
+      b.type = 'button';
+      b.id = 'settings-aba-' + i;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-controls', 'settings-secao-' + i);
+      b.addEventListener('click', () => ativar(i));
+      b.addEventListener('keydown', (e) => {
+        const passo = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (passo) ativar((i + passo + abas.length) % abas.length, true);
+      });
+      conteudo.id = 'settings-secao-' + i;
+      conteudo.setAttribute('role', 'tabpanel');
+      conteudo.setAttribute('aria-labelledby', b.id);
+      botoes.push(b);
+      paineis.push(conteudo);
+      lista.appendChild(b);
+      corpo.appendChild(conteudo);
+    });
+    painel.append(lista, corpo);
+    ativar(0);
+  }
+
   function main() {
-    // ---- Botão de engrenagem (estilo em style.css) ----
     const botao = document.createElement('button');
     botao.id = 'button-mode';
+    botao.type = 'button';
     botao.title = 'Configurações';
-    botao.setAttribute('aria-label', 'Configurações');
+    botao.setAttribute('aria-label', 'Configurações do SIGAA utils');
+    botao.setAttribute('aria-controls', 'settings-panel');
 
     // A logo é o próprio botão; sem runtime (teste/ambiente sem extensão) fica o ⚙.
     if (EXTENSAO && typeof chrome.runtime.getURL === 'function') {
@@ -247,302 +572,51 @@
     } else {
       botao.textContent = '⚙';
     }
-    anexarNoRoot(botao);
 
-    // ---- Painel de configurações ----
     const painel = document.createElement('div');
     painel.id = 'settings-panel';
-    painel.style.display = 'none';
-    anexarNoRoot(painel);
+    painel.setAttribute('role', 'dialog');
+    painel.setAttribute('aria-label', 'Configurações do SIGAA utils');
+    root.append(botao, painel);
 
-    // ---- Interruptor geral: primeiro item (e o único com tudo desligado) ----
-    const labelDesativar = document.createElement('label');
-    labelDesativar.className = 'settings-item';
-    const checkDesativar = document.createElement('input');
-    checkDesativar.type = 'checkbox';
-    checkDesativar.checked = isDesativado();
-    const spanDesativar = document.createElement('span');
-    spanDesativar.textContent = 'Desativar SIGAAutils';
-    labelDesativar.appendChild(checkDesativar);
-    labelDesativar.appendChild(spanDesativar);
-    painel.appendChild(labelDesativar);
-
-    // Grava e recarrega: aplicar (ou desfazer) sem sobras exige página nova.
-    checkDesativar.onchange = () => {
-      try { localStorage.setItem(LS_DESATIVADO, checkDesativar.checked ? 'true' : 'false'); } catch (e) { /* sem localStorage */ }
-      window.location.reload();
+    const aoAbrir = [];
+    const abrir = (aberto) => {
+      painel.style.display = aberto ? '' : 'none';
+      botao.setAttribute('aria-expanded', String(aberto));
+      if (aberto) aoAbrir.forEach((fn) => fn());
     };
-
-    // ---- Abrir/fechar o painel (vale também no modo desativado) ----
-    let atualizarRotulo = () => {}; // só o modo ativo troca o rótulo do botão de notas
-    botao.onclick = () => {
-      const abrindo = painel.style.display === 'none';
-      painel.style.display = abrindo ? '' : 'none';
-      if (abrindo) atualizarRotulo();
-    };
-
+    const estaAberto = () => painel.style.display !== 'none';
+    abrir(false);
+    botao.addEventListener('click', () => abrir(!estaAberto()));
     document.addEventListener('click', (e) => {
       // botao.contains: o clique pode cair na <img> da logo, não no <button>.
-      if (!painel.contains(e.target) && !botao.contains(e.target)) {
-        painel.style.display = 'none';
-      }
+      const noModal = e.target.closest && e.target.closest('.swal2-container');
+      if (!noModal && !painel.contains(e.target) && !botao.contains(e.target)) abrir(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !estaAberto() || document.querySelector('.swal2-container')) return;
+      abrir(false);
+      botao.focus();
     });
 
-    // Desativado: nada abaixo faz sentido — só o interruptor fica disponível.
-    if (isDesativado()) return;
-
-    painel.appendChild(criarTituloSecao('Personalização'));
-
-    // Opção: Alterar Modo Escuro/Claro (checkbox mostra o estado ativo)
-    const labelModo = document.createElement('label');
-    labelModo.className = 'settings-item';
-    const checkModo = document.createElement('input');
-    checkModo.type = 'checkbox';
-    const spanModo = document.createElement('span');
-    spanModo.textContent = 'Modo Escuro';
-    labelModo.appendChild(checkModo);
-    labelModo.appendChild(spanModo);
-    painel.appendChild(labelModo);
-
-    checkModo.onchange = () => {
-      S.setDarkMode(checkModo.checked);
-    };
-
-    // Opção: Exibir melhor boletim (cores das notas no core/style.css)
-    const labelBoletim = document.createElement('label');
-    labelBoletim.className = 'settings-item';
-    const checkBoletim = document.createElement('input');
-    checkBoletim.type = 'checkbox';
-    const spanBoletim = document.createElement('span');
-    spanBoletim.textContent = 'Exibir melhor boletim';
-    labelBoletim.appendChild(checkBoletim);
-    labelBoletim.appendChild(spanBoletim);
-    painel.appendChild(labelBoletim);
-
-    checkBoletim.onchange = () => {
-      setMelhorBoletim(checkBoletim.checked);
-    };
-
-    // Opção: painel lateral na home (features/painel-home.js)
-    const labelPainel = document.createElement('label');
-    labelPainel.className = 'settings-item';
-    const checkPainel = document.createElement('input');
-    checkPainel.type = 'checkbox';
-    const spanPainel = document.createElement('span');
-    spanPainel.textContent = 'Painel lateral na página inicial';
-    labelPainel.appendChild(checkPainel);
-    labelPainel.appendChild(spanPainel);
-    painel.appendChild(labelPainel);
-
-    checkPainel.onchange = () => {
-      setPainelHome(checkPainel.checked);
-    };
-
-    // Opção: Papel de Parede personalizado
-    const labelPapel = document.createElement('label');
-    labelPapel.className = 'settings-item';
-
-    const check = document.createElement('input');
-    check.type = 'checkbox';
-
-    const spanPapel = document.createElement('span');
-    spanPapel.textContent = 'Papel de Parede personalizado';
-
-    labelPapel.appendChild(check);
-    labelPapel.appendChild(spanPapel);
-    painel.appendChild(labelPapel);
-
-    // Campo para digitar a URL do papel de parede
-    const inputUrl = document.createElement('input');
-    inputUrl.type = 'text';
-    inputUrl.placeholder = 'Digite a URL do seu papel de parede';
-    inputUrl.className = 'url-input';
-    painel.appendChild(inputUrl);
-
-    // Papeis de parede pré-definidos (rádios) — visíveis só sem papel personalizado
-    const grupoPresets = document.createElement('div');
-    grupoPresets.id = 'preset-wallpapers';
-    const radios = {};
-    for (const p of PRESETS) {
-      const label = document.createElement('label');
-      label.className = 'settings-item';
-      const radio = document.createElement('input');
-      radio.type = 'radio';
-      radio.name = 'preset-papel'; // um só escolhido por vez
-      radio.value = p.id;
-      radio.addEventListener('change', () => setPreset(p.id));
-      radios[p.id] = radio;
-      const span = document.createElement('span');
-      span.textContent = p.label;
-      label.appendChild(radio);
-      label.appendChild(span);
-      grupoPresets.appendChild(label);
-    }
-    painel.appendChild(grupoPresets);
-
-    painel.appendChild(criarTituloSecao('Ferramentas'));
-
-    // Opção: Login Automático (consumido pelo login-auto.js)
-    const labelLogin = document.createElement('label');
-    labelLogin.className = 'settings-item';
-    const checkLogin = document.createElement('input');
-    checkLogin.type = 'checkbox';
-    const spanLogin = document.createElement('span');
-    spanLogin.textContent = 'Login Automático';
-    labelLogin.appendChild(checkLogin);
-    labelLogin.appendChild(spanLogin);
-    painel.appendChild(labelLogin);
-
-    checkLogin.onchange = () => {
-      localStorage.setItem(LS_LOGIN_AUTO, checkLogin.checked ? 'true' : 'false');
-    };
-
-    // Ferramenta: baixar todos os certificados dos eventos (só quando o
-    // content script roda no host da Central de Eventos).
-    if (EXTENSAO) {
-      const botaoEventos = criarBotaoFerramenta('Baixar certificados de eventos', 'diploma', 'certificados');
-      botaoEventos.onclick = () => {
-        const ok = window.confirm(
-          'Ao clicar em OK, você será levado para a página de eventos oficial do IFC '
-          + 'e a extensão vai rodar uma automação para baixar todos os certificados '
-          + 'dos seus eventos. Isso pode levar até dois minutos; não feche a aba e '
-          + 'não clique na página durante o download. Caso você não esteja logado, '
-          + 'faça login e a automação irá executar.'
-        );
-        if (!ok) return;
-        window.location.assign(URL_EVENTOS);
-      };
-      painel.appendChild(botaoEventos);
+    // Desativado: os outros módulos nem carregaram; só o interruptor aparece.
+    if (!isDesativado()) {
+      root.classList.toggle(CLASSE_BOLETIM, getMelhorBoletim());
+      montarAbas(painel, [
+        ['Aparência', abaAparencia()],
+        ['Fundo', abaFundo()],
+        ['Ferramentas', abaFerramentas(aoAbrir)],
+      ]);
     }
 
-    // Ferramenta: salvar a primeira varredura e depois verificar mudanças.
-    const botaoNotas = criarBotaoFerramenta(
-      temBaseNotas() ? 'Verificar notas alteradas' : 'Salvar notas', 'tabela', 'notas'
-    );
-    const podeNotificar = EXTENSAO
-      && typeof chrome !== 'undefined' && chrome.runtime
-      && typeof chrome.runtime.sendMessage === 'function';
-
-    botaoNotas.onclick = () => {
-      const api = window.SIGAAUtilsNotasAlteradas;
-      if (api && typeof api.estaVarrendo === 'function' && api.estaVarrendo()) {
-        window.alert('A verificação de notas já está em andamento.');
-        return;
-      }
-
-      const temBase = temBaseNotas();
-      const ok = window.confirm(temBase
-        ? 'Isso irá fazer várias requisições em diferentes páginas do SIGAA para pegar as notas e verificar se alguma delas mudou desde a última varredura. Pode demorar um pouco.'
-        : 'Isso irá fazer várias requisições em diferentes páginas do SIGAA para pegar as notas de todas as matérias e salvar a primeira varredura, para comparar depois. Pode demorar um pouco.');
-      if (!ok) return;
-
-      if (podeNotificar && !notificacoesNotasAtivas()) {
-        const ativar = window.confirm('Gostaria de ativar notificações para quando terminar?');
-        if (ativar) {
-          try { localStorage.setItem(CHAVE_NOTAS_NOTIF, 'true'); } catch (e) { /* sem localStorage */ }
-        }
-      }
-
-      iniciarNotas();
-    };
-    painel.appendChild(botaoNotas);
-
-    // Rodapé: link para o repositório do projeto.
-    painel.appendChild(criarLinkGithub());
-
-    function atualizarRotuloNotas() {
-      if (!botaoNotas.__rotulo) return;
-      botaoNotas.__rotulo.textContent = temBaseNotas() ? 'Verificar notas alteradas' : 'Salvar notas';
-    }
-    document.addEventListener('sigaa-utils-notas-atualizadas', atualizarRotuloNotas);
-    atualizarRotuloNotas();
-    atualizarRotulo = atualizarRotuloNotas;
-
-    // ---- Comportamento do papel de parede ----
-    function mostrarInput(visible) {
-      inputUrl.style.display = visible ? '' : 'none';
-    }
-
-    // Sincroniza os rádios com o estado: custom ativo esconde/desativa e garante
-    // Nenhum marcado; custom desligado restaura a seleção salva.
-    function sincronizarPresets(customAtivo) {
-      grupoPresets.style.display = customAtivo ? 'none' : '';
-      for (const id in radios) radios[id].disabled = customAtivo;
-      const atual = getPreset();
-      if (radios[atual]) radios[atual].checked = true;
-    }
-
-    function definirPreset(id) {
-      if (radios[id]) radios[id].checked = true;
-      setPreset(id);
-    }
-
-    check.onchange = () => {
-      if (check.checked) {
-        localStorage.setItem(LS_PAPEL_ENABLED, 'true');
-        mostrarInput(true);
-        definirPreset('nenhum'); // rádios somem e voltam ao padrão Nenhum
-        sincronizarPresets(true);
-        const salvo = localStorage.getItem(LS_PAPEL_URL) || '';
-        inputUrl.value = salvo;
-        if (S.urlValida(salvo)) S.aplicarPapelDeParede(salvo);
-        S.updateFire();
-      } else {
-        mostrarInput(false);
-        S.removerPapelDeParede();
-        localStorage.setItem(LS_PAPEL_ENABLED, 'false');
-        sincronizarPresets(false); // rádios voltam com a seleção salva
-        S.updateFire();
-      }
-    };
-
-    function tratarUrl() {
-      const url = inputUrl.value.trim();
-      if (S.urlValida(url)) {
-        S.aplicarPapelDeParede(url);
-        localStorage.setItem(LS_PAPEL_URL, url);
-      } else {
-        // URL inválida ou vazia: remove o papel de parede
-        S.removerPapelDeParede();
-        localStorage.setItem(LS_PAPEL_URL, '');
-      }
-      S.updateFire();
-    }
-
-    inputUrl.addEventListener('change', tratarUrl);
-    inputUrl.addEventListener('blur', tratarUrl); // salva mesmo sem Enter
-    inputUrl.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') tratarUrl();
-    });
-
-    // ---- Brilho que segue o mouse (efeito do style.css) ----
-    document.addEventListener('mousemove', (e) => {
-      document.body.style.setProperty('--mouse-x', `${e.clientX}px`);
-      document.body.style.setProperty('--mouse-y', `${e.clientY}px`);
-    });
-
-    // ---- Restaura as configurações salvas ----
-    if (localStorage.getItem(LS_DARK) === 'true') S.setDarkMode(true);
-    checkModo.checked = S.isDarkMode(); // checkbox reflete o estado real
-
-    check.checked = localStorage.getItem(LS_PAPEL_ENABLED) === 'true';
-    checkLogin.checked = getLoginAuto(); // restaura o estado do checkbox
-    checkBoletim.checked = getMelhorBoletim();
-    checkPainel.checked = getPainelHome();
-    document.documentElement.classList.toggle(CLASSE_BOLETIM, getMelhorBoletim());
-    const papelSalvo = localStorage.getItem(LS_PAPEL_URL) || '';
-    inputUrl.value = papelSalvo;
-    if (check.checked) {
-      mostrarInput(true);
-      definirPreset('nenhum'); // custom ativo força Nenhum nos pré-definidos
-      sincronizarPresets(true);
-      if (S.urlValida(papelSalvo)) S.aplicarPapelDeParede(papelSalvo);
-    } else {
-      sincronizarPresets(false); // restaura o rádio salvo (fogo inicia se for fogo_roxo)
-    }
-
-    // Reconcilia o fogo (preset fogo_roxo + sem papel personalizado) com o estado restaurado
-    S.updateFire();
+    const rodape = criar('div', 'settings-rodape');
+    // Grava e recarrega: aplicar (ou desfazer) sem sobras exige página nova.
+    rodape.appendChild(criarInterruptor('Desativar SIGAAutils', null, isDesativado(), (ligado) => {
+      try { localStorage.setItem(LS_DESATIVADO, ligado ? 'true' : 'false'); } catch (e) { /* sem localStorage */ }
+      window.location.reload();
+    }));
+    if (!isDesativado()) rodape.appendChild(criarLinkGithub());
+    painel.appendChild(rodape);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', main);

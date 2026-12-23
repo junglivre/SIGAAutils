@@ -4,6 +4,8 @@
    O id carrega o tabId porque o MV3 pode encerrar o worker antes do clique. */
 'use strict';
 
+importScripts('cofre.js'); // login cifrado e imagem de fundo
+
 chrome.runtime.onMessage.addListener((msg, sender) => {
   if (!msg || msg.tipo !== 'sigaa-utils-notas') return;
 

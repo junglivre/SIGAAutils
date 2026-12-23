@@ -1,14 +1,16 @@
 /* =========================================================
-   Overlay de carregamento do login automático.
-   Entra em document_start (antes da primeira pintura) para
-   cobrir a tela enquanto o SIGAA carrega e o login-auto.js
-   autentica. Não sobrevive à navegação: a página seguinte
-   recria o overlay enquanto a flag sigaa_utils_login_pendente
-   (sessionStorage) estiver fresca. Filho de documentElement
-   pelo mesmo motivo do botão/painel: o filter do modo escuro
-   no body quebraria o position: fixed. Registrado no
-   manifest.json; expõe window.SIGAAUtilsCarregando para o
-   login-auto.js mostrar a camada antes do submit.
+   Tela de carregamento.
+   Abertura: cobre toda página do SIGAA desde document_start até
+   o core/pronto.js avisar que os módulos terminaram, para o
+   layout antigo não aparecer. Dá para desligar no painel
+   (sigaa_utils_loading).
+   Login automático: a mesma tela, com frase, enquanto o
+   login-auto.js autentica; a flag sigaa_utils_login_pendente
+   (sessionStorage) leva a frase para a página seguinte.
+   Nunca prende a página: há um tempo máximo para cada caso.
+   Ao sair, marca o <html> com sigaa-pronto, que dispara as
+   animações de entrada (core/animacoes.css). Expõe
+   window.SIGAAUtilsCarregando.
    ========================================================= */
 (function () {
   'use strict';
@@ -18,13 +20,15 @@
 
   const ID = 'sigaa-utils-loading';
   const LS_AUTO = 'sigaa_utils_login_auto';
-  const LS_USER = 'sigaa_utils_login_user';
-  const LS_SENHA = 'sigaa_utils_login_senha';
+  const LS_SALVO = 'sigaa_utils_login_salvo'; // só a marca; a senha fica no cofre
   const SS_PENDENTE = 'sigaa_utils_login_pendente';
   const PENDENTE_TTL_MS = 30 * 1000;
-  const MIN_VISIVEL_MS = 600;
+  const LS_LOADING = 'sigaa_utils_loading';
+  const MIN_LOGIN_MS = 600;
+  const MIN_ABERTURA_MS = 150; // evita um piscar quando a página já estava em cache
   const MAX_LOGIN_MS = 5000;
-  const MAX_PAGINA_MS = 6000;
+  const MAX_PAGINA_MS = 8000;
+  const root = document.documentElement;
   const FRASES = [
     'SIGAAutils à caminho...',
     'SIGAAutils carregando...',
@@ -33,6 +37,8 @@
   ];
 
   let mostradoEm = 0;
+  let minimo = MIN_ABERTURA_MS;
+  let segurar = false; // login automático em andamento: o pronto() não tira a tela
 
   function isLoginPage() {
     return /verTelaLogin/.test(location.pathname);
@@ -47,8 +53,7 @@
   function autoConfigurado() {
     try {
       return localStorage.getItem(LS_AUTO) === 'true'
-        && !!localStorage.getItem(LS_USER)
-        && !!localStorage.getItem(LS_SENHA);
+        && localStorage.getItem(LS_SALVO) === 'true';
     } catch (e) {
       return false;
     }
@@ -74,7 +79,7 @@
     try { sessionStorage.removeItem(SS_PENDENTE); } catch (e) { /* sem sessionStorage */ }
   }
 
-  function criar() {
+  function criar(comFrase) {
     let src;
     try {
       src = chrome.runtime.getURL('images/logo.webp');
@@ -108,59 +113,83 @@
     barra.appendChild(document.createElement('span'));
 
     caixa.appendChild(logo);
-    caixa.appendChild(nome);
-    caixa.appendChild(frase);
+    if (comFrase) {
+      caixa.appendChild(nome);
+      caixa.appendChild(frase);
+    }
     caixa.appendChild(barra);
     overlay.appendChild(caixa);
     return overlay;
   }
 
-  function mostrar() {
-    if (document.getElementById(ID)) return;
-    const overlay = criar();
+  function mostrar(comFrase) {
+    const atual = document.getElementById(ID);
+    if (atual) {
+      if (!comFrase || atual.querySelector('.sigaa-loading-frase')) return;
+      atual.remove();
+    }
+    const overlay = criar(comFrase);
     if (!overlay) return;
     mostradoEm = Date.now();
-    document.documentElement.appendChild(overlay);
-    requestAnimationFrame(() => overlay.classList.add('sigaa-loading-visivel'));
+    minimo = comFrase ? MIN_LOGIN_MS : MIN_ABERTURA_MS;
+    root.appendChild(overlay);
   }
 
   function esconder() {
+    segurar = false;
     const overlay = document.getElementById(ID);
-    if (!overlay) return;
-    const espera = Math.max(0, MIN_VISIVEL_MS - (Date.now() - mostradoEm));
-    setTimeout(() => {
-      overlay.classList.remove('sigaa-loading-visivel');
-      setTimeout(() => overlay.remove(), 320); // igual ao transition do CSS
-    }, espera);
-  }
-
-  window.SIGAAUtilsCarregando = { mostrar, esconder };
-
-  function iniciar() {
-    if (isLoginPage()) {
-      limparPendente(); // tentativa anterior falhou
-      if (!autoConfigurado()) return;
-      mostrar();
-      // Sem campos de login ou com erro do SIGAA a camada não pode ficar presa.
-      const checarErro = () => { if (temErroLogin() || !temFormularioLogin()) esconder(); };
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', checarErro);
-      else checarErro();
-      // O submit do login-auto derruba a página antes disto; se não derrubar,
-      // a camada não pode ficar presa cobrindo o formulário.
-      setTimeout(esconder, MAX_LOGIN_MS);
+    if (!overlay) {
+      root.classList.add('sigaa-pronto');
       return;
     }
+    setTimeout(() => {
+      root.classList.add('sigaa-pronto');
+      overlay.classList.add('sigaa-loading-saindo');
+      setTimeout(() => overlay.remove(), 320); // igual ao transition do CSS
+    }, Math.max(0, minimo - (Date.now() - mostradoEm)));
+  }
 
-    if (!pendenteAgora()) return;
-    mostrar();
-    const fim = () => {
-      // Só a home encerra o fluxo; páginas intermediárias do login seguem cobertas.
-      if (/\/sigaa\/portais\//.test(location.pathname)) limparPendente();
-      esconder();
-    };
-    if (document.readyState === 'complete') fim();
-    else window.addEventListener('load', fim, { once: true });
-    setTimeout(esconder, MAX_PAGINA_MS);
+  function pronto() {
+    if (!segurar) esconder();
+  }
+
+  // Chamado pelo login-auto.js logo antes do submit.
+  function mostrarLogin() {
+    segurar = true;
+    mostrar(true);
+    setTimeout(esconder, MAX_LOGIN_MS);
+  }
+
+  window.SIGAAUtilsCarregando = { mostrar: mostrarLogin, esconder, pronto };
+
+  function aberturaLigada() {
+    try { return localStorage.getItem(LS_LOADING) !== 'false'; } catch (e) { return true; }
+  }
+
+  function iniciar() {
+    if (document.contentType !== 'text/html') return; // PDF, imagem, XML
+
+    if (isLoginPage()) {
+      limparPendente(); // tentativa anterior falhou
+      if (autoConfigurado()) {
+        mostrarLogin();
+        // Sem campos de login ou com erro do SIGAA a tela não pode ficar presa.
+        const checarErro = () => { if (temErroLogin() || !temFormularioLogin()) esconder(); };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', checarErro);
+        else checarErro();
+        return;
+      }
+    }
+
+    const doLogin = pendenteAgora();
+    // Só a home encerra o fluxo; páginas intermediárias do login seguem com a frase.
+    if (doLogin && /\/sigaa\/portais\//.test(location.pathname)) limparPendente();
+    if (doLogin || aberturaLigada()) {
+      mostrar(doLogin);
+      setTimeout(esconder, MAX_PAGINA_MS);
+    } else {
+      root.classList.add('sigaa-pronto'); // sem tela, o conteúdo entra direto
+    }
   }
 
   iniciar();

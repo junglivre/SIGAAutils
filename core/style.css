@@ -30,151 +30,6 @@
 	height: 100%;
 }
 
-/* A camada do papel de parede pinta atrás do body — libera o fundo p/ ela aparecer */
-body.wallpaper-active {
-	background: transparent !important;
-}
-
-#settings-panel {
-	position: fixed;
-	top: 50px;
-	left: 10px;
-	z-index: 999999;
-	min-width: 300px;
-	background: #fff;
-	border: 1px solid #ccc;
-	border-radius: 8px;
-	padding: 10px;
-	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-	font-size: 14px;
-}
-
-.settings-item {
-	display: block; /* cada item na própria linha */
-	padding: 8px 12px;
-	cursor: pointer;
-}
-
-.settings-item:hover {
-	background: #f0f0f0;
-}
-
-.settings-section-title {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	margin: 16px 0 6px;
-	padding-bottom: 6px;
-	border-bottom: 1px solid #d5dde7;
-	font-size: 13px;
-	font-weight: 700;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	color: #1f4e79;
-}
-
-.settings-section-title:first-of-type {
-	margin-top: 2px;
-}
-
-.settings-section-title::before {
-	content: '';
-	width: 4px;
-	height: 13px;
-	border-radius: 2px;
-	background: #2e6da4;
-}
-
-.settings-action {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 10px;
-	width: 100%;
-	margin: 6px 0;
-	padding: 9px 12px;
-	border: 1px solid #c9d3df;
-	border-radius: 6px;
-	background: #fff;
-	color: #1f2937;
-	font: inherit;
-	text-align: left;
-	cursor: pointer;
-	box-sizing: border-box;
-	transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.settings-action:hover {
-	background: #f4f7fb;
-	border-color: #9db5cf;
-	box-shadow: 0 1px 3px rgba(31, 78, 121, 0.12);
-}
-
-.settings-action:active {
-	background: #e9f0f7;
-}
-
-.settings-action:focus-visible {
-	outline: 2px solid #2e6da4;
-	outline-offset: 1px;
-}
-
-.settings-action-label {
-	flex: 1 1 auto;
-}
-
-.settings-action-icon {
-	flex: 0 0 auto;
-	width: 20px;
-	height: 20px;
-	color: #2e6da4;
-}
-
-/* Link do repositório no rodapé do painel */
-.settings-github {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	margin-top: 12px;
-	padding-top: 10px;
-	border-top: 1px solid #d5dde7;
-	color: #1f4e79;
-	font-size: 13px;
-	font-weight: 600;
-	text-decoration: none;
-}
-
-.settings-github:hover {
-	text-decoration: underline;
-}
-
-.settings-github-icon {
-	flex: 0 0 auto;
-	width: 18px;
-	height: 18px;
-	fill: #1f2328;
-}
-
-.url-input {
-	margin-top: 8px;
-	padding: 6px 8px;
-	width: 100%;
-	border: 1px solid #c9d3df;
-	border-radius: 6px;
-	box-sizing: border-box;
-	font-size: 13px;
-}
-
-/* Papeis de parede pré-definidos (rádios) */
-#preset-wallpapers {
-	margin-top: 4px;
-}
-
-/* Rádios de preset aninhados sob o papel personalizado */
-#preset-wallpapers .settings-item {
-	padding-left: 24px;
-}
-
 html.sigaa-utils-ativo .descricao > * {
 	font-size: 150%;
 	padding: 15px;
@@ -187,16 +42,21 @@ html.sigaa-utils-ativo td.info {
 html.sigaa-utils-ativo .info > center {
 	display: none;
 }
-html.sigaa-utils-ativo th[width="15%"] {
+html.sigaa-utils-ativo :is(#turmas-portal, #turmas-lista) th[width="15%"] {
 	display: none;
 }
-html.sigaa-utils-ativo th:nth-child(2) {
+html.sigaa-utils-ativo :is(#turmas-portal, #turmas-lista) > table > thead th:nth-child(2) {
 	text-align: right !important;
 }
 html.sigaa-utils-ativo .foto img {
-	aspect-ratio: 1/1 !important;
 	border-radius: 100%;
+	/* quadrado sempre, cortando a sobra pelo centro: foto retangular não vira oval */
+	display: block;
+	width: 100% !important;
 	height: auto !important;
+	aspect-ratio: 1;
+	object-fit: cover;
+	object-position: center;
 }
 
 html.sigaa-utils-ativo #menu-usuario li {
@@ -231,8 +91,8 @@ html.sigaa-melhor-boletim .nota {
 	align-items: center;
 	gap: 8px;
 	max-width: 320px;
-	background: #fff;
-	border: 1px solid #ccc;
+	background: var(--su-fundo);
+	border: 1px solid var(--su-borda);
 	border-radius: 8px;
 	padding: 10px 12px;
 	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
@@ -249,11 +109,11 @@ html.sigaa-melhor-boletim .nota {
 }
 
 #update-toast .update-toast-text {
-	color: #111;
+	color: var(--su-texto);
 }
 
 #update-toast .update-toast-link {
-	color: #6d28d9;
+	color: var(--su-link);
 	font-weight: bold;
 	text-decoration: none;
 	white-space: nowrap;
@@ -270,11 +130,11 @@ html.sigaa-melhor-boletim .nota {
 	background: none;
 	font-size: 16px;
 	line-height: 1;
-	color: #666;
+	color: var(--su-suave);
 }
 
 #update-toast .update-toast-fechar:hover {
-	color: #000;
+	color: var(--su-texto);
 }
 
 html.sigaa-utils-ativo #agenda-docente {
@@ -368,7 +228,8 @@ html.sigaa-utils-ativo #agenda-docente td[colspan="2"] {
 	}
 }
 
-html.sigaa-utils-ativo #relatorio-paisagem-container {
+/* o boletim com visual moderno tem espaçamento próprio (core/boletim.css) */
+html.sigaa-utils-ativo:not(.sigaa-tema.sigaa-boletim) #relatorio-paisagem-container {
 	th, td {
 		padding: 8px 4px !important;
 	}

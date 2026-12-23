@@ -1,0 +1,402 @@
+/* =========================================================
+   Tema do SIGAA utils.
+   1. variáveis --su-* (claro, escuro e cor de destaque), usadas
+      por toda a interface da extensão;
+   2. visual moderno do SIGAA, só sob html.sigaa-tema;
+   3. aplicação das cores do modo escuro (core/dark-mode.js).
+   As regras do SIGAA ficam presas a #container: a Turma Virtual
+   não tem esse elemento e segue com o próprio dashboard.
+   ========================================================= */
+
+/* ---------- 1. variáveis ---------- */
+:root {
+	--su-acento: #2f5bb7;
+	--su-topo: #24427f;
+	--su-no-acento: #ffffff;
+	--su-cabecalho: var(--su-topo);
+	--su-pagina: #edf1f7;
+	--su-fundo: #ffffff;
+	--su-sup: #f5f8fc;
+	--su-sup2: #e8eef7;
+	--su-borda: #d5deeb;
+	--su-texto: #1f2a3d;
+	--su-suave: #5a6880;
+	--su-link: var(--su-acento);
+	--su-realce: color-mix(in srgb, var(--su-acento) 9%, var(--su-fundo));
+	--su-sombra: 0 1px 2px rgba(20, 35, 65, .06), 0 6px 20px rgba(20, 35, 65, .07);
+	--su-raio: 10px;
+	--su-fonte: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+}
+:root[data-su-cor="verde"] { --su-acento: #1d7a4a; --su-topo: #14573a; }
+:root[data-su-cor="roxo"] { --su-acento: #7443c4; --su-topo: #4b2d86; }
+:root[data-su-cor="vinho"] { --su-acento: #b23a5b; --su-topo: #7c2742; }
+:root[data-su-cor="laranja"] { --su-acento: #b8560f; --su-topo: #86400f; }
+:root[data-su-cor="grafite"] { --su-acento: #4a5a72; --su-topo: #2d3848; }
+
+@media not print {
+	/* Escuro: quase preto e neutro. A cor aparece só no destaque, que fica
+	   mais vivo e leva texto escuro por cima (--su-no-acento). */
+	:root.sigaa-escuro {
+		color-scheme: dark;
+		--su-acento: #3ecf8e;
+		--su-no-acento: #03130b;
+		--su-topo: #070708;
+		--su-cabecalho: #17171a;
+		--su-pagina: #030304;
+		--su-fundo: #09090b;
+		--su-sup: #0f0f12;
+		--su-sup2: #17171a;
+		--su-borda: #242429;
+		--su-texto: #ececef;
+		--su-suave: #a0a0aa;
+		--su-link: var(--su-acento);
+		--su-realce: color-mix(in srgb, var(--su-acento) 12%, var(--su-fundo));
+		--su-sombra: 0 0 0 1px rgba(255, 255, 255, .02), 0 12px 32px rgba(0, 0, 0, .6);
+	}
+	:root.sigaa-escuro[data-su-cor="azul"] { --su-acento: #6ea3ff; --su-no-acento: #020b1c; }
+	:root.sigaa-escuro[data-su-cor="roxo"] { --su-acento: #b18cff; --su-no-acento: #0f0620; }
+	:root.sigaa-escuro[data-su-cor="vinho"] { --su-acento: #ff7d9b; --su-no-acento: #200409; }
+	:root.sigaa-escuro[data-su-cor="laranja"] { --su-acento: #ff9f4f; --su-no-acento: #1c0c00; }
+	:root.sigaa-escuro[data-su-cor="grafite"] { --su-acento: #d3d5dc; --su-no-acento: #0b0b0d; }
+
+	/* A imagem original das laterais é clara */
+	html.sigaa-escuro,
+	html.sigaa-escuro body {
+		background: var(--su-pagina) !important;
+		color: var(--su-texto);
+	}
+	/* Um clarão bem fraco da cor de destaque no topo, para o preto não ficar chapado */
+	html.sigaa-escuro { background: radial-gradient(1100px 420px at 50% -120px, color-mix(in srgb, var(--su-acento) 13%, transparent), transparent) var(--su-pagina) !important; }
+	html.sigaa-escuro body { background: transparent !important; }
+	html.sigaa-escuro #container #info-sistema,
+	html.sigaa-escuro #sigaa-topbar { border-bottom: 1px solid var(--su-borda); }
+	html.sigaa-escuro.sigaa-com-fundo body { background: transparent !important; }
+	/* Fundos em imagem clara que o SIGAA põe atrás de texto */
+	html.sigaa-escuro #container #info-sistema,
+	html.sigaa-escuro #container #menu_principal li a,
+	html.sigaa-escuro #container .logon h3 { background-image: none !important; }
+	/* A folha do horário é uma imagem branca: vira preta, com os tons mantidos */
+	html.sigaa-escuro #horario-portal img { filter: invert(.94) hue-rotate(180deg); }
+}
+
+@media screen {
+
+html.sigaa-com-fundo body { background: transparent !important; }
+
+/* ---------- 2. visual moderno ---------- */
+html.sigaa-tema:not(.sigaa-escuro),
+html.sigaa-tema:not(.sigaa-escuro) body { background: var(--su-pagina) !important; }
+html.sigaa-tema.sigaa-com-fundo:not(.sigaa-escuro) body { background: transparent !important; }
+
+html.sigaa-tema #container {
+	width: min(1180px, calc(100% - 32px));
+	margin: 16px auto;
+	background: color-mix(in srgb, var(--su-fundo) var(--su-opacidade, 100%), transparent);
+	border: 1px solid var(--su-borda);
+	border-radius: 14px;
+	box-shadow: var(--su-sombra);
+	color: var(--su-texto);
+	font-family: var(--su-fonte);
+	font-size: 12.5px;
+	line-height: 1.45;
+}
+/* Sem fundo escolhido não há o que deixar transparecer */
+html.sigaa-tema:not(.sigaa-com-fundo) #container { background: var(--su-fundo); }
+
+/* cabeçalho original */
+html.sigaa-tema #container #cabecalho { background: transparent; }
+html.sigaa-tema #container #info-sistema {
+	padding: 10px 16px;
+	background: var(--su-topo);
+	border-bottom: 0;
+	border-radius: 13px 13px 0 0;
+}
+html.sigaa-tema #container #info-sistema span.sair-sistema p { background: none; }
+html.sigaa-tema #container #tempoSessao,
+html.sigaa-tema #container #info-sistema span.sair-sistema { top: 10px; }
+html.sigaa-tema #container #info-sistema span.sair-sistema { right: 8px; }
+html.sigaa-tema #container #painel-usuario,
+html.sigaa-tema #container #painel-usuario #menu-usuario {
+	background-color: var(--su-sup2);
+	color: var(--su-texto);
+}
+html.sigaa-tema #container #painel-usuario #info-usuario { padding: 9px 0 8px 16px; }
+html.sigaa-tema #container #painel-usuario #menu-usuario { padding: 6px 8px 6px 0; }
+html.sigaa-tema #container #painel-usuario #menu-usuario li a {
+	padding: 5px 8px 5px 27px;
+	background-color: var(--su-fundo);
+	background-position: 6px center;
+	border: 1px solid var(--su-borda);
+	border-radius: 7px;
+	color: var(--su-texto);
+}
+html.sigaa-tema #container #painel-usuario #menu-usuario li a:hover {
+	background-color: var(--su-realce);
+	border-color: var(--su-acento);
+	color: var(--su-link);
+}
+
+/* texto, links e títulos */
+html.sigaa-tema #container #conteudo { padding: 12px 14px 18px; background: transparent; }
+html.sigaa-tema #container a:link,
+html.sigaa-tema #container a:visited { font-weight: 600; }
+html.sigaa-tema #container #conteudo a:link,
+html.sigaa-tema #container #conteudo a:visited { color: var(--su-link); }
+html.sigaa-tema #container #conteudo a:hover { text-decoration: underline; }
+html.sigaa-tema #container :is(a, button, input, select, textarea, summary):focus-visible {
+	outline: 2px solid var(--su-acento);
+	outline-offset: 2px;
+}
+html.sigaa-tema #container #conteudo h2 {
+	margin: 0 0 14px;
+	padding: 4px 0 10px;
+	background: none;
+	border-bottom: 1px solid var(--su-borda);
+	color: var(--su-texto);
+	font-size: 18px;
+	font-weight: 700;
+	font-variant: normal;
+	letter-spacing: -.01em;
+}
+html.sigaa-tema #container hr { background-color: var(--su-borda); color: var(--su-borda); }
+
+/* formulários */
+html.sigaa-tema #container :is(input[type="text"], input[type="password"], input[type="email"], input[type="number"], input[type="file"], input:not([type]), select, textarea) {
+	padding: 6px 9px;
+	background-color: var(--su-fundo);
+	border: 1px solid var(--su-borda);
+	border-radius: 7px;
+	color: var(--su-texto);
+	font-family: inherit;
+	font-size: 12.5px;
+	box-sizing: border-box;
+	max-width: 100%;
+}
+html.sigaa-tema #container :is(input[type="text"], input[type="password"], textarea, select):focus {
+	background-color: var(--su-fundo);
+	border-color: var(--su-acento);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--su-acento) 20%, transparent);
+	outline: none;
+}
+html.sigaa-tema #container :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--su-acento); }
+html.sigaa-tema #container :is(input[type="submit"], input[type="button"], input[type="reset"], .horario-acoes button, .login-auto-btn) {
+	padding: 7px 14px;
+	background: var(--su-fundo);
+	border: 1px solid var(--su-borda);
+	border-radius: 7px;
+	color: var(--su-texto);
+	font-family: inherit;
+	font-size: 12.5px;
+	font-weight: 600;
+	cursor: pointer;
+}
+html.sigaa-tema #container :is(input[type="submit"], input[type="button"], input[type="reset"], .horario-acoes button, .login-auto-btn):hover {
+	background: var(--su-realce);
+	border-color: var(--su-acento);
+	color: var(--su-link);
+}
+html.sigaa-tema #container .logon input[type="submit"] {
+	background: var(--su-acento);
+	border-color: var(--su-acento);
+	color: var(--su-no-acento);
+}
+html.sigaa-tema #container .logon input[type="submit"]:hover { filter: brightness(1.12); }
+
+/* tabelas */
+html.sigaa-tema #container :is(table.formulario, table.listagem, table.visualizacao) {
+	background: var(--su-fundo);
+	border: 1px solid var(--su-borda);
+	font-size: 12.5px;
+}
+html.sigaa-tema #container table.subFormulario,
+html.sigaa-tema #container table.subListagem { background: transparent; }
+html.sigaa-tema #container :is(table.formulario caption, table.listagem caption, table.visualizacao caption, h3.tituloTabela, div.formulario p.caption) {
+	padding: 9px 14px;
+	background: var(--su-cabecalho);
+	border-radius: 9px 9px 0 0;
+	color: #fff;
+	font-size: 13px;
+	font-weight: 700;
+	font-variant: normal;
+	letter-spacing: 0;
+	text-align: left;
+}
+html.sigaa-tema #container :is(table.subFormulario caption, caption.subFormulario, td.subFormulario, table.formulario table caption, table.listagem tr.titulo, table.listagem tr.titulo td) {
+	padding: 7px 10px;
+	background: var(--su-sup2);
+	border-bottom: 1px solid var(--su-borda);
+	border-radius: 0;
+	color: var(--su-texto);
+	font-variant: normal;
+	letter-spacing: 0;
+}
+html.sigaa-tema #container table thead,
+html.sigaa-tema #container table.linhaCinza,
+html.sigaa-tema #container #main-docente thead th {
+	background: var(--su-sup2);
+	border-bottom: 1px solid var(--su-borda);
+	color: var(--su-suave);
+}
+html.sigaa-tema #container :is(table.listagem, table.visualizacao) :is(td, th) { padding: 7px 9px; }
+html.sigaa-tema #container table.formulario :is(td, th) { padding: 5px 9px; }
+html.sigaa-tema #container :is(.linhaPar, table.listagem tr.linhaPar td) { background-color: var(--su-fundo); }
+html.sigaa-tema #container :is(.linhaImpar, table.listagem tr.linhaImpar td, #main-docente tr.odd) { background-color: var(--su-sup); }
+html.sigaa-tema #container table.listagem tbody tr:is(.linhaPar, .linhaImpar):hover td { background-color: var(--su-realce); }
+html.sigaa-tema #container table.formulario tfoot tr,
+html.sigaa-tema #container table.formulario tfoot tr td {
+	padding: 10px;
+	background: var(--su-sup);
+}
+html.sigaa-tema #container :is(tr.periodo td, table.listagem tr.periodo td, table tr.nivel td, tr.grupo td, table.listagem tr.componente_curricular td) {
+	padding: 7px 12px;
+	background: var(--su-sup2);
+	color: var(--su-suave);
+	font-weight: 700;
+}
+html.sigaa-tema #container tr.disciplina td { background: transparent; border-bottom-color: var(--su-borda); }
+
+/* avisos e legendas */
+html.sigaa-tema #container #painel-erros ul.erros li { color: #c62828; }
+html.sigaa-tema #container :is(div.descricaoOperacao, .infoAltRem, table.legenda) {
+	background: var(--su-sup);
+	border: 1px solid var(--su-borda);
+	border-radius: var(--su-raio);
+	font-variant: normal;
+	line-height: 1.5;
+}
+html.sigaa-tema #container div.descricaoOperacao { padding: 12px 16px; border-left: 4px solid var(--su-acento); }
+html.sigaa-tema #container div.descricaoOperacao h5 { border-bottom-color: var(--su-borda); font-variant: normal; }
+html.sigaa-tema #container #painel-erros ul { border-radius: var(--su-raio); line-height: 1.5; }
+
+/* tela de login */
+html.sigaa-tema #container .logon h3 {
+	width: auto;
+	padding: 12px 16px;
+	background: var(--su-cabecalho);
+	border: 0;
+	border-radius: var(--su-raio) var(--su-raio) 0 0;
+	color: #fff;
+	text-align: left;
+}
+html.sigaa-tema #container .logon table {
+	background: var(--su-sup);
+	border: 1px solid var(--su-borda);
+	border-top: 0;
+}
+html.sigaa-tema #container .logon table :is(td, th) { padding: 9px 12px; }
+html.sigaa-tema #container .logon tfoot td { padding-bottom: 14px; }
+html.sigaa-tema #container .logon input:is([type="text"], [type="password"]) { width: min(260px, 100%); }
+html.sigaa-tema #container td.painel {
+	padding: 10px;
+	background: var(--su-sup);
+	border: 1px solid var(--su-borda);
+	border-radius: 8px;
+}
+html.sigaa-tema #container td.painel.sistemaAtual { background: var(--su-realce); border-color: var(--su-acento); }
+
+/* página inicial do discente */
+html.sigaa-tema #container :is(#main-docente .simple-panel, #main-docente #noticias-portal, #horario-portal) {
+	margin: 0 0 14px;
+	padding: 14px;
+	background: var(--su-fundo);
+	border: 1px solid var(--su-borda);
+	border-radius: var(--su-raio);
+	color: var(--su-texto);
+}
+html.sigaa-tema #container #main-docente #noticias-portal { height: auto; min-height: 60px; }
+html.sigaa-tema #container #main-docente .simple-panel h4 {
+	margin: 0 0 12px;
+	color: var(--su-texto);
+	font-size: 14px;
+	font-variant: normal;
+}
+html.sigaa-tema #container #main-docente > #sigaa-full { margin-top: 0; }
+html.sigaa-tema #container #turmas-lista { padding: 6px 14px 12px; }
+html.sigaa-tema #container #turmas-lista > table > tbody > tr > td { border-bottom: 1px solid var(--su-borda); }
+html.sigaa-tema #container #turmas-lista .descricao > * { font-size: 14px; padding: 9px 6px; }
+html.sigaa-tema #container #turmas-lista td.info { font-size: 13px !important; color: var(--su-suave); }
+html.sigaa-tema #container #main-docente .mais { padding-top: 8px; border-top: 0; }
+html.sigaa-tema #container #horario-portal img { border-radius: 6px; }
+
+html.sigaa-tema #container #perfil-docente {
+	padding: 10px;
+	background: var(--su-sup);
+	border: 1px solid var(--su-borda);
+	border-radius: var(--su-raio);
+	box-sizing: border-box;
+}
+html.sigaa-tema #container #perfil-docente .pessoal-docente {
+	margin: 0 0 12px;
+	padding: 6px;
+	background: var(--su-fundo);
+	border: 1px solid var(--su-borda);
+	border-radius: 8px;
+	overflow: hidden;
+}
+html.sigaa-tema #container #perfil-docente #agenda-docente {
+	margin: 12px 0 0;
+	padding: 12px;
+	background: var(--su-fundo);
+	border-color: var(--su-borda);
+	box-shadow: none;
+	color: var(--su-texto);
+}
+html.sigaa-tema #container :is(#perfil-docente #agenda-docente h4, #progresso-ano-letivo h4) {
+	margin-bottom: 8px;
+	padding-bottom: 8px;
+	border-bottom-color: var(--su-borda);
+	color: var(--su-texto);
+	font-size: 14px;
+}
+html.sigaa-tema #container #perfil-docente #agenda-docente td {
+	padding: 6px 4px;
+	border-bottom-color: var(--su-borda);
+	color: var(--su-texto);
+	font-size: 12px;
+}
+html.sigaa-tema #container #perfil-docente #agenda-docente td:first-child { width: 78px; min-width: 0; color: var(--su-suave); }
+html.sigaa-tema #container #agenda-docente tbody tr:nth-child(n) { background-color: transparent; }
+html.sigaa-tema #container #progresso-ano-letivo .pal-titulo { color: var(--su-suave); }
+html.sigaa-tema #container #progresso-ano-letivo .pal-track { height: 16px; margin: 0; background: var(--su-sup2); }
+html.sigaa-tema #container #progresso-ano-letivo .pal-fill { background: var(--su-acento); }
+html.sigaa-escuro #progresso-ano-letivo .pal-fill { background: color-mix(in srgb, var(--su-acento) 50%, #000) !important; }
+
+/* menu suspenso do portal (JSCookMenu) */
+html.sigaa-tema #container #menu-dropdown { padding: 3px 10px; background: var(--su-sup); border-bottom: 1px solid var(--su-borda); }
+html.sigaa-tema .ThemeOfficeSubMenu { border-radius: 8px; box-shadow: var(--su-sombra); }
+
+/* rodapé */
+html.sigaa-tema #container #rodape {
+	padding: 12px;
+	background: transparent;
+	border-top: 1px solid var(--su-borda);
+	color: var(--su-suave);
+	text-align: center;
+}
+html.sigaa-tema #container #rodape :is(p, span, a) { color: inherit; }
+
+@media (max-width: 900px) {
+	html.sigaa-tema #container { width: auto; margin: 8px; }
+	html.sigaa-tema #container #perfil-docente { float: none; width: auto; margin-bottom: 14px; }
+	html.sigaa-tema #container #main-docente { margin-right: 0; }
+	html.sigaa-tema #container #main-docente > #sigaa-full { width: 100%; }
+	html.sigaa-tema #container #conteudo { overflow-x: auto; }
+}
+
+/* ---------- 3. modo escuro: cores calculadas ----------
+   O :not() com três ids só aumenta a especificidade, para vencer os
+   !important do dashboard da Turma Virtual e das telas do SIGAA. */
+html.sigaa-escuro-lendo *,
+html.sigaa-escuro-lendo *::before,
+html.sigaa-escuro-lendo *::after { transition: none !important; }
+html.sigaa-escuro [data-su-ad*="f"]:not(#su-a#su-b#su-c) { background-color: var(--su-ad-f) !important; }
+html.sigaa-escuro [data-su-ad*="g"]:not(#su-a#su-b#su-c) { background-image: none !important; }
+html.sigaa-escuro [data-su-ad*="t"]:not(#su-a#su-b#su-c) { color: var(--su-ad-t) !important; }
+html.sigaa-escuro [data-su-ad*="b"]:not(#su-a#su-b#su-c) {
+	border-top-color: var(--su-ad-bt) !important;
+	border-right-color: var(--su-ad-br) !important;
+	border-bottom-color: var(--su-ad-bb) !important;
+	border-left-color: var(--su-ad-bl) !important;
+}
+
+}

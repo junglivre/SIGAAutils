@@ -1,0 +1,186 @@
+/* Janelas do SIGAA (YAHOO.ext.BasicDialog, classe .ydlg) e o menu de
+   Módulos: o popup #painel-modulos e a página cheia usam o mesmo
+   #menu_principal. O SIGAA põe tamanho e posição inline, daí os !important. */
+
+/* ---------- janelas em geral ---------- */
+html.sigaa-tema .ydlg {
+	background: var(--su-fundo);
+	border: 1px solid var(--su-borda);
+	border-radius: 16px;
+	box-shadow: 0 24px 70px rgba(0, 0, 0, .35);
+	color: var(--su-texto);
+	font-family: var(--su-fonte);
+}
+html.sigaa-tema .ydlg-shadow { display: none !important; }
+html.sigaa-tema .ydlg-proxy {
+	background: var(--su-realce);
+	border: 1px solid var(--su-acento);
+	border-radius: 16px;
+}
+html.sigaa-tema .ydlg :is(.ydlg-hd-left, .ydlg-hd-right) { padding: 0; background: none; }
+html.sigaa-tema .ydlg .ydlg-hd {
+	padding: 15px 56px 14px 20px;
+	background: none;
+	color: var(--su-texto);
+	font: 700 16px/1.3 var(--su-fonte);
+	text-align: left;
+}
+html.sigaa-tema .ydlg .ydlg-dlg-body { padding: 0 12px 12px; background: none; border: 0; }
+html.sigaa-tema .ydlg .ydlg-bd { background: transparent; scrollbar-width: thin; scrollbar-color: var(--su-borda) transparent; }
+html.sigaa-tema .ydlg .ydlg-close {
+	top: 10px;
+	right: 12px;
+	width: 30px;
+	height: 30px;
+	background: none;
+	border-radius: 8px;
+}
+html.sigaa-tema .ydlg .ydlg-close::before {
+	content: "";
+	position: absolute;
+	inset: 7px;
+	background: var(--su-suave);
+	-webkit-mask: var(--su-x) center / contain no-repeat;
+	mask: var(--su-x) center / contain no-repeat;
+	--su-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+}
+html.sigaa-tema .ydlg .ydlg-close:hover { background: var(--su-sup2); }
+html.sigaa-tema .ydlg .ydlg-close:hover::before { background: var(--su-texto); }
+
+/* ---------- popup de Módulos ---------- */
+html.sigaa-tema #painel-modulos {
+	position: fixed;
+	inset: 0 !important;
+	width: min(1040px, calc(100vw - 32px)) !important;
+	height: fit-content !important;
+	max-height: calc(100vh - 48px);
+	margin: auto;
+	box-shadow: 0 24px 70px rgba(0, 0, 0, .35), 0 0 0 200vmax rgba(0, 0, 0, .5);
+}
+html.sigaa-tema #painel-modulos .ydlg-hd { cursor: default; }
+html.sigaa-tema #painel-modulos .ydlg-dlg-body { width: auto !important; height: auto !important; padding: 0; }
+html.sigaa-tema #painel-modulos .ydlg-bd {
+	box-sizing: border-box;
+	width: auto !important;
+	height: auto !important;
+	min-height: 120px;
+	max-height: calc(100vh - 100px);
+	padding: 2px 20px 20px;
+	overflow: auto;
+}
+html.sigaa-tema #painel-modulos .loading-indicator { padding: 40px 0; background-image: none; color: var(--su-suave); font-size: 14px; text-align: center; }
+
+/* ---------- menu de Módulos ---------- */
+html.sigaa-tema #menu_principal {
+	height: auto;
+	padding: 0;
+	background: none;
+	border: 0;
+	color: var(--su-texto);
+	font-family: var(--su-fonte);
+	text-align: left;
+}
+html.sigaa-tema #menu_principal :is(#modulos, #portais) { position: static; width: auto; }
+/* Módulos e portais lado a lado; em tela estreita, um abaixo do outro */
+html.sigaa-tema #menu_principal :has(> #portais),
+html.sigaa-tema #menu_principal:has(> #portais) {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+	gap: 20px;
+	align-items: start;
+}
+html.sigaa-tema #menu_principal > :not(#modulos, #portais, :has(#modulos, #portais)) { grid-column: 1 / -1; }
+html.sigaa-tema #menu_principal :is(h2, h3) {
+	margin: 0 0 10px;
+	padding: 0;
+	background: none;
+	border: 0;
+	color: var(--su-suave);
+	font: 700 12px/1.4 var(--su-fonte);
+	letter-spacing: .06em;
+	text-align: left;
+	text-transform: uppercase;
+	font-variant: normal;
+}
+html.sigaa-tema #menu_principal ul {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+	gap: 8px;
+	height: auto;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+html.sigaa-tema #menu_principal ul li {
+	float: none;
+	box-sizing: border-box;
+	width: auto;
+	height: auto;
+	min-height: 88px;
+	margin: 0;
+	background-color: var(--su-sup);
+	background-position: center 14px;
+	border: 1px solid var(--su-borda);
+	border-radius: 12px;
+}
+html.sigaa-tema #menu_principal ul li::before { top: 14px !important; }
+html.sigaa-tema #menu_principal ul li > a {
+	position: static;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: auto;
+	height: 100%;
+	min-height: 86px;
+	padding: 44px 6px 8px;
+	background: none;
+	border: 0;
+	border-radius: 11px;
+	color: var(--su-texto);
+	font: 600 12px/1.3 var(--su-fonte);
+	text-align: center;
+	text-decoration: none;
+}
+html.sigaa-tema #menu_principal ul li:not(.off):hover { background-color: var(--su-realce); border-color: var(--su-acento); }
+html.sigaa-tema #menu_principal ul li:not(.off) > a:hover { color: var(--su-link); }
+html.sigaa-tema #menu_principal ul li > a:focus-visible { outline: 2px solid var(--su-acento); outline-offset: 1px; }
+/* Sem acesso: vai para o fim e fica apagado */
+html.sigaa-tema #menu_principal ul li.off { order: 1; background-color: transparent; border-style: dashed; }
+html.sigaa-tema #menu_principal ul li.off > a { background: none; color: var(--su-suave); cursor: default; }
+html.sigaa-tema #menu_principal ul li.off::before { background-color: var(--su-suave); }
+html.sigaa-tema #menu_principal .tooltip { color: var(--su-suave); }
+
+/* Marcas: imagem original sobre uma placa clara, legível nos dois modos */
+html.sigaa-tema #menu_principal ul li:is(.encceja, .metropole_digital, .vestibular, .biblioteca, .ensino_rede, .portal_rede, .portal_tae) { background-image: none; }
+html.sigaa-tema #menu_principal ul li:is(.encceja, .metropole_digital, .vestibular, .biblioteca, .ensino_rede, .portal_rede, .portal_tae)::before {
+	content: "";
+	position: absolute;
+	top: 9px !important;
+	left: calc(50% - 24px);
+	width: 48px;
+	height: 32px;
+	background: #fff var(--su-marca) center no-repeat;
+	border-radius: 7px;
+	pointer-events: none;
+}
+html.sigaa-tema #menu_principal ul li.off:is(.encceja, .metropole_digital, .vestibular, .biblioteca, .ensino_rede, .portal_rede, .portal_tae)::before { opacity: .6; }
+#menu_principal li.encceja { --su-marca: url(https://sig.ifc.edu.br/sigaa/img/icones/menu_sigaa/encceja.png); }
+#menu_principal li.metropole_digital { --su-marca: url(https://sig.ifc.edu.br/sigaa/img/icones/menu_sigaa/logo_imd.png); }
+#menu_principal li.vestibular { --su-marca: url(https://sig.ifc.edu.br/sigaa/img/icones/menu_sigaa/comperve.gif); }
+#menu_principal li.biblioteca { --su-marca: url(https://sig.ifc.edu.br/sigaa/img/icones/menu_sigaa/biblioteca.gif); }
+#menu_principal li.portal_tae { --su-marca: url(https://sig.ifc.edu.br/sigaa/img/icones/menu_sigaa/tae_portal.png); }
+#menu_principal li.ensino_rede { --su-marca: url(https://sig.ifc.edu.br/sigaa/img/ensino_rede/icone_m.png); }
+#menu_principal li.portal_rede { --su-marca: url(https://sig.ifc.edu.br/sigaa/img/ensino_rede/icone_p.png); }
+
+@media (max-width: 760px) {
+	html.sigaa-tema #menu_principal :has(> #portais),
+	html.sigaa-tema #menu_principal:has(> #portais) { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html.sigaa-anima #painel-modulos[style*="visible"] #menu_principal { animation: su-subir .3s cubic-bezier(.2, .8, .2, 1) backwards; }
+	html.sigaa-anima #menu_principal ul li { transition: background-color .18s ease, border-color .18s ease, transform .18s ease; }
+	html.sigaa-anima #menu_principal ul li:not(.off):hover { transform: translateY(-2px); }
+}
