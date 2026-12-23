@@ -1,5 +1,5 @@
 /* =========================================================
-   Fundos do SIGAA utils.
+   Fundos do SIGAA Utils.
    Dono único da escolha de fundo e das camadas atrás da
    página: #wallpaper-layer (imagem, gradiente, padrão ou
    animação CSS), #fire-layer (core/fire.js) e

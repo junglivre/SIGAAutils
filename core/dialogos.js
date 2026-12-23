@@ -1,5 +1,5 @@
 /* =========================================================
-   Diálogos do SIGAA utils (SweetAlert2, em lib/).
+   Diálogos do SIGAA Utils (SweetAlert2, em lib/).
    SIGAAUtils.avisar(texto) e SIGAAUtils.confirmar(texto)
    devolvem Promise e entram numa fila: um por vez.
    Também atende os alert/confirm do próprio SIGAA, que chegam

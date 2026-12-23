@@ -1,5 +1,5 @@
 /* =========================================================
-   Modo claro/escuro do SIGAA utils.
+   Modo claro/escuro do SIGAA Utils.
    O escuro é um tema próprio, sem filter: invert:
    1. core/tema.css troca as variáveis --su-* sob
       html.sigaa-escuro;

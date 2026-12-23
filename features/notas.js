@@ -1,5 +1,5 @@
 /* =========================================================
-   Destaque de notas nos boletins do SIGAA utils.
+   Destaque de notas nos boletins do SIGAA Utils.
    Pinta as notas (classe .nota), as faltas (penúltima nota
    de cada linha — marcação .nota por engano do SIGAA) e a
    situação (última nota) em cada linha da tabela. Na home,

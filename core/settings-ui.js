@@ -1,5 +1,5 @@
 /* =========================================================
-   Painel de configurações do SIGAA utils.
+   Painel de configurações do SIGAA Utils.
    Botão da logo + painel em três abas: Aparência, Fundo e
    Ferramentas. Só desenha controles e guarda preferências
    (sigaa_utils_* no localStorage); quem aplica cada uma é o
@@ -553,7 +553,7 @@
     botao.id = 'button-mode';
     botao.type = 'button';
     botao.title = 'Configurações';
-    botao.setAttribute('aria-label', 'Configurações do SIGAA utils');
+    botao.setAttribute('aria-label', 'Configurações do SIGAA Utils');
     botao.setAttribute('aria-controls', 'settings-panel');
 
     // A logo é o próprio botão; sem runtime (teste/ambiente sem extensão) fica o ⚙.
@@ -570,7 +570,7 @@
     const painel = document.createElement('div');
     painel.id = 'settings-panel';
     painel.setAttribute('role', 'dialog');
-    painel.setAttribute('aria-label', 'Configurações do SIGAA utils');
+    painel.setAttribute('aria-label', 'Configurações do SIGAA Utils');
     root.append(botao, painel);
 
     const aoAbrir = [];

@@ -1,4 +1,4 @@
-/* Animações do SIGAA utils e do portal. Tudo depende de html.sigaa-anima
+/* Animações do SIGAA Utils e do portal. Tudo depende de html.sigaa-anima
    (interruptor "Animações" do painel) e respeita "reduzir movimento".
    As entradas usam fill "backwards": ao terminar não sobra transform, que
    prenderia os modais position: fixed do SIGAA dentro do bloco. */

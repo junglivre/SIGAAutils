@@ -1,4 +1,4 @@
-/* Fundos do SIGAA utils (core/wallpaper.js). Cada .su-fundo-<id> serve à
+/* Fundos do SIGAA Utils (core/wallpaper.js). Cada .su-fundo-<id> serve à
    camada da página e à miniatura do painel, por isso nada aqui usa tamanho
    da janela. Animações só com transform/opacity. */
 

@@ -199,7 +199,7 @@
         if (copia.childNodes.length) folha.appendChild(copia);
       });
     });
-    folha.appendChild(criar('p', 'pe', 'Gerado pelo SIGAA utils em ' + new Date().toLocaleDateString('pt-BR')
+    folha.appendChild(criar('p', 'pe', 'Gerado pelo SIGAA Utils em ' + new Date().toLocaleDateString('pt-BR')
       + ' a partir do SIGAA. Não substitui o documento oficial.'));
     return folha;
   }
@@ -520,7 +520,7 @@
 
     const gerar = () => comFolha(boletim, o, (folha) => (o.formato === 'pdf' ? gerarPdf(folha, o) : gerarPng(folha, o)));
     const falhou = (e) => {
-      console.error('[SIGAA utils] exportar boletim', e);
+      console.error('[SIGAA Utils] exportar boletim', e);
       Swal.showValidationMessage('Não consegui gerar o arquivo. Tente outra qualidade ou formato.');
       return false;
     };

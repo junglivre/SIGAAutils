@@ -1,5 +1,5 @@
 /* =========================================================
-   Fogo roxo — fundo animado em WebGL do SIGAA utils (opção
+   Fogo roxo — fundo animado em WebGL do SIGAA Utils (opção
    "Fogo Roxo" da galeria). Só desenha: quem decide quando ligar
    é o core/wallpaper.js (aplicarFundo), via SIGAAUtils.setFogo.
    Vive fora do body, atrás da página. Com a aba oculta o
@@ -146,7 +146,7 @@ void main() {
       gl.shaderSource(s, src);
       gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-        console.error('SIGAA utils — shader:', gl.getShaderInfoLog(s));
+        console.error('SIGAA Utils — shader:', gl.getShaderInfoLog(s));
       }
       return s;
     }

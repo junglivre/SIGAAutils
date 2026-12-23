@@ -1,4 +1,4 @@
-/* Cofre do SIGAA utils (service worker).
+/* Cofre do SIGAA Utils (service worker).
    Guarda o que não deve ficar no localStorage do SIGAA, que qualquer
    script da página lê:
    - login: usuário e senha cifrados com AES-GCM; a chave é uma CryptoKey

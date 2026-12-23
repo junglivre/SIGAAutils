@@ -1,5 +1,5 @@
 /* =========================================================
-   Interruptor geral do SIGAA utils.
+   Interruptor geral do SIGAA Utils.
    Roda em document_start (antes da primeira pintura) e marca
    o <html> com as classes que os estilos usam, para a página
    já nascer com o tema certo (sem piscar em branco):

@@ -1,5 +1,5 @@
 /* =========================================================
-   Aviso de atualização do SIGAA utils.
+   Aviso de atualização do SIGAA Utils.
    Módulo independente (não usa SIGAAUtils). Busca um arquivo
    de versão no GitHub e mostra um toast fixo no canto
    superior direito ("Atualização disponível vX.X.X") quando a

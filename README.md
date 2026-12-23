@@ -19,7 +19,7 @@
   <a href="#login-automático">Login automático</a> ·
   <a href="#como-usar">Como usar</a> ·
   <a href="#contribuindo">Contribuindo</a> ·
-  <a href="#autor">Autor</a>
+  <a href="#créditos">Créditos</a>
 </p>
 
 ---
@@ -46,9 +46,9 @@ O `atualizar.bat` é o caminho mais rápido para pegar uma versão nova no Windo
 
 ### Como usar
 
-1. Dê dois cliques em `atualizar.bat`. Se ele listar mais de uma pasta com o SIGAA utils, responda o número da que está carregada no navegador.
+1. Dê dois cliques em `atualizar.bat`. Se ele listar mais de uma pasta com o SIGAA Utils, responda o número da que está carregada no navegador.
 2. Se ele não achar a pasta sozinho, arraste a pasta da extensão (ou o `manifest.json` dela) em cima do `atualizar.bat`.
-3. No fim, abra `chrome://extensions`, clique na setinha circular (**Recarregar**) no cartão do SIGAA utils e dê F5 na aba do SIGAA. Sem isso o navegador continua rodando o código antigo que já estava em memória.
+3. No fim, abra `chrome://extensions`, clique na setinha circular (**Recarregar**) no cartão do SIGAA Utils e dê F5 na aba do SIGAA. Sem isso o navegador continua rodando o código antigo que já estava em memória.
 
 Se a cópia dos arquivos falhar, feche o navegador e rode de novo. Para forçar a atualização mesmo quando a versão do repositório for igual à instalada, use `atualizar.bat -f` (ou `-force` / `--forcar`).
 
@@ -56,7 +56,7 @@ Se a cópia dos arquivos falhar, feche o navegador e rode de novo. Para forçar 
 
 O SIGAA é o sistema acadêmico usado pelo IFC (Instituto Federal Catarinense). Ele cumpre bem o papel de gerenciar notas, avaliações, matrículas e boletins, mas sua aparência é pouco agradável, oferece pouca personalização e a experiência de uso deixa bastante a desejar.
 
-O **SIGAA Utils** foi criado justamente para isso: **melhorar e personalizar a experiência de uso do SIGAA**. Com a extensão instalada, você ganha modo escuro, papel de parede personalizado, um calendário visual de avaliações, login automático e muito mais — tudo com alguns cliques, sem complicação.
+O **SIGAA Utils** foi criado justamente para isso: **melhorar e personalizar a experiência de uso do SIGAA**. Com a extensão instalada, você ganha um visual moderno com modo escuro, fundos personalizados, boletim em PDF ou imagem, um calendário visual de avaliações, login automático e muito mais — tudo com alguns cliques, sem complicação.
 
 ## Funcionalidades
 
@@ -82,7 +82,7 @@ O **SIGAA Utils** foi criado justamente para isso: **melhorar e personalizar a e
 
 - **Destaque de notas, faltas e situação** — boletim colorido, com notas e situação em destaque; a opção "Notas coloridas" na logo do SIGAAutils liga ou desliga as cores.
 
-- **Login automático** — entre no SIGAA sem digitar usuário e senha. Enquanto a autenticação roda, uma tela de carregamento com a logo cobre o SIGAA e some quando a página abre.
+- **Login automático** — marque a caixa no formulário de login e, nas próximas vezes, entre sem digitar usuário e senha. Enquanto a autenticação roda, uma tela de carregamento com a logo cobre o SIGAA e some quando a página abre.
 
 - **Sessão expirada sem popup** — o aviso de sessão expirada do SIGAA não aparece mais; o redirecionamento para o login continua.
 
@@ -114,6 +114,8 @@ O **SIGAA Utils** foi criado justamente para isso: **melhorar e personalizar a e
 
 ## Demonstração
 
+> As capturas abaixo são de versões anteriores à 1.8.0; o visual atual está diferente.
+
 **Página inicial completa** — modo escuro, papel de parede, horários da turma, progresso do ano letivo e botões de nota:
 
 ![Página inicial do SIGAA com o SIGAA Utils aplicado](assets/tela_inicial.png)
@@ -136,7 +138,7 @@ Quando a sessão expira, o SIGAA não mostra mais o popup de aviso; a extensão 
 
 ## Como usar
 
-Depois de instalada, a extensão fica disponível em todas as páginas do SIGAA. Basta clicar na **logo do SIGAAutils** no canto superior esquerdo para abrir o painel de configurações e ativar ou ajustar cada recurso. O painel tem três abas: **Aparência** (visual, modo, cor, menu e notas coloridas), **Fundo** (galeria, sua imagem e ajustes) e **Ferramentas** (certificados e verificação de notas). Todas as preferências ficam salvas automaticamente. No rodapé do painel, o link **Abrir GitHub do projeto** leva ao repositório da extensão.
+Depois de instalada, a extensão fica disponível em todas as páginas do SIGAA. Basta clicar na **logo do SIGAAutils** no canto superior esquerdo para abrir o painel de configurações e ativar ou ajustar cada recurso. O painel tem três abas: **Aparência** (visual, modo, cor, menu, ícones, animações e notas coloridas), **Fundo** (galeria, sua imagem e ajustes) e **Ferramentas** (certificados e verificação de notas). Todas as preferências ficam salvas automaticamente. No rodapé do painel, o link **Abrir GitHub do projeto** leva ao repositório da extensão.
 
 Em **Ferramentas**, o botão **Baixar certificados de eventos** mostra um aviso e, se você confirmar, abre a Central de Eventos e inicia sozinho o download de todos os certificados dos eventos inscritos. Uma tela branca de progresso cobre a página durante o processo: ela mostra os eventos restantes, os certificados encontrados, uma estimativa de tempo, a barra de progresso e a lista dos nomes já encontrados, com a assinatura "Trabalho sendo feito pelo SIGAAutils" no rodapé. No fim, a automação volta para a página inicial dos eventos. Se você não estiver logado, a página de login mostra um aviso e a automação começa sozinha depois do login. Se algum certificado falhar, o ZIP sai com os que deram certo; se o download inteiro não puder continuar, a tela de progresso some, o aviso mostra o erro e a aba não muda de página.
 
@@ -144,10 +146,15 @@ No rodapé do painel, a opção **Desativar SIGAAutils** desliga a extensão no 
 
 Em **Ferramentas**, o botão de notas começa como **Salvar notas**: o primeiro clique guarda as notas atuais de todas as matérias; os seguintes já aparecem como **Verificar notas alteradas** e comparam com a última varredura. O botão pede confirmação (o texto muda entre salvar e verificar), pergunta se você quer ativar notificações do navegador (até você aceitar) e pode ser usado em qualquer página do SIGAA — a extensão vai para a home e faz a varredura. O painel **Notas alteradas** fica sempre acima de "Componente Curricular" e mostra a última varredura; quando há mudanças, ele mostra as matérias e notas que mudaram, com todas as notas da matéria no expandir. Abaixo do painel fica o convite: "Vá na logo do SIGAAutils (canto superior esquerdo) e clique em Verificar notas alteradas para ver novos resultados."
 
-## Novidades da versão 1.7.1
+## Novidades da versão 1.8.0
 
-- **A logo virou o botão de configurações** — no lugar da engrenagem, a logo do SIGAAutils abre o painel de configurações e mantém as cores originais no modo escuro.
-- **Tela de carregamento no login automático** — enquanto o SIGAA autentica, a logo gira 90° a cada 2 segundos, a frase muda a cada entrada e a tela some quando a página abre.
+- **Visual novo no SIGAA inteiro** — tema próprio claro e escuro, seis cores de destaque, ícones modernos, animações e uma tela de abertura que esconde o layout antigo.
+- **Menu no topo** — além do original e do lateral, os botões e o menu do portal podem ficar numa barra fixa.
+- **Mais fundos** — 14 opções prontas, 4 delas animadas, além de imagem do computador ou link.
+- **Boletim moderno** — com modo limpo e opção de salvar em PDF ou imagem, escolhendo o estilo.
+- **Popup de Módulos redesenhado** — em cartões, com o que você pode acessar primeiro.
+- **Login automático mais seguro** — a senha fica cifrada, fora do alcance das páginas do SIGAA. Agora é uma caixa no próprio formulário e, depois de sair da conta, a extensão pergunta antes de entrar.
+- **Avisos no visual novo** — no lugar das janelas de alerta do navegador.
 
 O histórico completo, versão por versão, está no [changelog do site](https://sigaautils.pages.dev/changelog).
 
@@ -161,6 +168,7 @@ O SIGAA Utils nasceu no IFC, feito por um estudante para os colegas — e ele fi
 
 Issue pequena, PR enorme, sugestão no chat — tudo é bem-vindo. O código está no [GitHub](https://github.com/zebedelu/SIGAAutils).
 
-## Autor
+## Créditos
 
-Criado por **Pedro Vinicius Mazo**, da Turma 2G.
+- **Pedro Vinicius Mazo**, da Turma 2G — criador.
+- **[Jung](https://github.com/junglivre)**, ex-aluno da F — mantenedor.
